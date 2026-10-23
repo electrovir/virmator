@@ -9,6 +9,7 @@ import tsEslint from 'typescript-eslint';
 import allowedFileExtensionsRule from '../src/rules/allowed-file-extensions.lint.js';
 import assertionsInTestsRule from '../src/rules/assertions-in-tests.lint.js';
 import errorNameAsClassFieldRule from '../src/rules/error-name-as-class-field.lint.js';
+import noCheckIsObjectRule from '../src/rules/no-check-is-object.lint.js';
 import noJsdocCategoryRule from '../src/rules/no-jsdoc-category.lint.js';
 import noRawDateRule from '../src/rules/no-raw-date.lint.js';
 import noReadonlyPrimitiveRule from '../src/rules/no-readonly-primitive.lint.js';
@@ -50,10 +51,12 @@ export const defaultAllowedFileExtensions = [
     '.element.ts',
     '.endpoint.implementation.ts',
     '.endpoint.ts',
+    '.endpoints.ts',
     '.entity.ts',
     '.error.ts',
     '.event.ts',
     '.icon.ts',
+    '.implementation.ts',
     '.js',
     '.mock.script.ts',
     '.mod.ts',
@@ -121,6 +124,7 @@ export function defineEslintConfig(repoDir: string) {
                         'assertions-in-tests': assertionsInTestsRule,
                         'error-name-as-class-field': errorNameAsClassFieldRule,
                         'allowed-file-extensions': allowedFileExtensionsRule,
+                        'no-check-is-object': noCheckIsObjectRule,
                         'no-jsdoc-category': noJsdocCategoryRule,
                         'no-raw-date': noRawDateRule,
                         'no-readonly-primitive': noReadonlyPrimitiveRule,
@@ -259,6 +263,7 @@ export function defineEslintConfig(repoDir: string) {
                  * are useful in published packages. Consumers that do not use Typedoc enable it
                  * themselves.
                  */
+                '@virmator/no-check-is-object': 'error',
                 '@virmator/no-raw-date': 'error',
                 '@virmator/no-readonly-primitive': 'error',
                 '@virmator/no-relative-import-outside-package': 'error',
