@@ -1,5 +1,6 @@
 import {log, logColors, replaceExtension} from '@augment-vir/common';
 import {alwaysReloadPlugin} from '@virmator/frontend/src/always-reload.vite.js';
+import {healDepsCachePlugin} from '@virmator/frontend/src/heal-deps-cache.vite.js';
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {basename, dirname, join, relative} from 'node:path';
@@ -7,6 +8,7 @@ import {type UserConfig, type UserConfigExport} from 'vite';
 
 export const basePlugins = [
     alwaysReloadPlugin(),
+    healDepsCachePlugin(),
 ] as const;
 
 const httpsOptions = process.env.HTTPS_CERT_PATH

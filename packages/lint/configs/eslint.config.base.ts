@@ -60,6 +60,7 @@ export const defaultAllowedFileExtensions = [
     '.js',
     '.mock.script.ts',
     '.mod.ts',
+    '.observable.ts',
     '.script.ts',
     '.test.e2e.ts',
     '.test.node.ts',
