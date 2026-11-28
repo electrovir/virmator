@@ -32,17 +32,17 @@
         "test:update": "npm test update"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.5.0",
-        "@augment-vir/common": "^32.5.0",
-        "@augment-vir/node": "^32.5.0",
+        "@augment-vir/assert": "^32.7.1",
+        "@augment-vir/common": "^32.7.1",
+        "@augment-vir/node": "^32.7.1",
         "mono-vir": "^2.5.1",
-        "runstorm": "^1.1.0",
-        "semver": "^7.8.5",
+        "runstorm": "^1.1.1",
+        "semver": "^7.8.6",
         "typescript": "^6.0.3"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.5.0",
-        "@types/node": "^26.6.5",
+        "@augment-vir/test": "^32.7.1",
+        "@types/node": "^26.6.6",
         "@types/semver": "^7.8.0",
         "esbuild": "^0.28.2"
     },

@@ -339,25 +339,25 @@ export function defineEslintConfig(repoDir: string) {
                         next: 'import',
                     },
                 ],
-                '@stylistic/object-curly-newline': [
+                '@stylistic/list-style': [
                     'error',
                     {
-                        ObjectExpression: {
-                            multiline: true,
-                            minProperties: 1,
-                            consistent: true,
+                        singleLine: {
+                            spacing: 'never',
                         },
-                        ObjectPattern: {
-                            multiline: true,
-                            consistent: true,
-                        },
-                        ImportDeclaration: {
-                            multiline: true,
-                            consistent: true,
-                        },
-                        ExportDeclaration: {
-                            multiline: true,
-                            consistent: true,
+                        overrides: {
+                            '()': 'off',
+                            '[]': 'off',
+                            '{}': 'off',
+                            '<>': 'off',
+                            ObjectExpression: {
+                                singleLine: {
+                                    maxItems: 0,
+                                },
+                            },
+                            ObjectPattern: {},
+                            ImportDeclaration: {},
+                            ExportNamedDeclaration: {},
                         },
                     },
                 ],
