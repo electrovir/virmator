@@ -239,6 +239,7 @@ const baseConfig = {
         'networkidle',
         'neue',
         'nipigon',
+        'nmlink',
         'nocase',
         'nodir',
         'nojekyll',

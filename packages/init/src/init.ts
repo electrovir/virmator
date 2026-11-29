@@ -40,6 +40,17 @@ const deps: PluginNpmDeps = {
         },
         type: NpmDepType.Dev,
     },
+    'node-modules-link': {
+        env: {
+            [RuntimeEnv.Node]: true,
+            [RuntimeEnv.Web]: true,
+        },
+        packageType: {
+            [PackageType.TopPackage]: true,
+            [PackageType.MonoRoot]: true,
+        },
+        type: NpmDepType.Dev,
+    },
     'pull-request-vir': {
         env: {
             [RuntimeEnv.Node]: true,

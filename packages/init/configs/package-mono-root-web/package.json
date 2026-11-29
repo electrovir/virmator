@@ -10,6 +10,7 @@
     "scripts": {
         "compile": "virmator compile",
         "format": "virmator format",
+        "init": "nmlink",
         "lint": "virmator lint fix",
         "publish": "virmator publish npm run test:all",
         "test": "npm run compile && mono-vir for-each-async npm run test",

@@ -41,6 +41,7 @@
         "@types/node": "^26.6.6",
         "element-vir": "^27.0.2",
         "mono-vir": "^2.5.1",
+        "node-modules-link": "^0.1.0",
         "pull-request-vir": "^1.8.5",
         "runstorm": "^1.1.1",
         "tsx": "^4.23.15"

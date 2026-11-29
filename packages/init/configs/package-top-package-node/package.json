@@ -11,6 +11,7 @@
         "compile": "virmator compile",
         "docs": "virmator docs",
         "format": "virmator format",
+        "init": "nmlink",
         "lint": "virmator lint fix",
         "publish": "virmator publish npm run test:all",
         "start": "tsx src/index.ts",

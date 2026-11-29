@@ -45,6 +45,7 @@ min-release-age-exclude[]=markdown-code-example-inserter
 min-release-age-exclude[]=minutia
 min-release-age-exclude[]=mock-vir
 min-release-age-exclude[]=mono-vir
+min-release-age-exclude[]=node-modules-link
 min-release-age-exclude[]=object-shape-tester
 min-release-age-exclude[]=observavir
 min-release-age-exclude[]=page-active
