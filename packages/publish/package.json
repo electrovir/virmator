@@ -1,6 +1,6 @@
 {
     "name": "@virmator/publish",
-    "version": "14.39.0",
+    "version": "14.40.0",
     "description": "Default publish plugin for virmator.",
     "keywords": [
         "virmator",
@@ -34,11 +34,11 @@
         "test:update": "npm test"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.1",
-        "@augment-vir/common": "^32.7.1",
-        "@augment-vir/node": "^32.7.1",
+        "@augment-vir/assert": "^32.7.2",
+        "@augment-vir/common": "^32.7.2",
+        "@augment-vir/node": "^32.7.2",
         "@npmcli/package-json": "^8.0.1",
-        "@virmator/core": "^14.39.0",
+        "@virmator/core": "^14.40.0",
         "mri": "^1.2.0",
         "semver": "^7.8.6",
         "simple-git": "^4.1.0",
@@ -46,7 +46,7 @@
         "url-vir": "^2.2.2"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.7.1",
+        "@augment-vir/test": "^32.7.2",
         "@types/node": "^26.6.6",
         "@types/npmcli__package-json": "^4.0.4",
         "@types/semver": "^7.8.0",

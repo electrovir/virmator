@@ -132,7 +132,7 @@ export function screenshotPlugin(
                     rawPayload,
                     compareScreenshotCommandPayloadShape,
                     {
-                        allowExtraKeys: true,
+                        preventExtraKeys: false,
                     },
                     'Invalid screenshot comparison payload.',
                 );

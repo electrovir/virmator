@@ -1,6 +1,6 @@
 {
     "name": "@virmator/mono-repo-root",
-    "version": "14.39.0",
+    "version": "14.40.0",
     "private": true,
     "sideEffects": false,
     "type": "module",
@@ -33,13 +33,13 @@
         "@eslint/js": "10.0.1",
         "@stylistic/eslint-plugin": "^6.0.1",
         "@stylistic/eslint-plugin-ts": "^4.4.1",
-        "@typescript-eslint/eslint-plugin": "^8.73.0",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
         "cspell": "^10.5.2",
-        "dependency-cruiser": "^18.8.0",
+        "dependency-cruiser": "^18.9.0",
         "esbuild": "^0.28.2",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
-        "eslint-plugin-jsdoc": "^65.5.1",
+        "eslint-plugin-jsdoc": "^65.5.4",
         "eslint-plugin-playwright": "^2.12.2",
         "eslint-plugin-prettier": "^5.5.7",
         "eslint-plugin-sonarjs": "^4.2.2",
@@ -56,7 +56,7 @@
         "prettier-plugin-sort-json": "^4.2.0",
         "prettier-plugin-toml": "^4.1.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.73.0",
+        "typescript-eslint": "^8.74.0",
         "virmator": "*"
     },
     "engines": {

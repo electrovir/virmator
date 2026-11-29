@@ -1,6 +1,6 @@
 {
     "name": "@virmator/frontend",
-    "version": "14.39.0",
+    "version": "14.40.0",
     "description": "Default frontend plugin for virmator.",
     "keywords": [
         "virmator",
@@ -35,10 +35,10 @@
         "test:update": "npm test update"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.1",
-        "@augment-vir/common": "^32.7.1",
-        "@augment-vir/node": "^32.7.1",
-        "@virmator/core": "^14.39.0",
+        "@augment-vir/assert": "^32.7.2",
+        "@augment-vir/common": "^32.7.2",
+        "@augment-vir/node": "^32.7.2",
+        "@virmator/core": "^14.40.0",
         "config-vir": "^1.1.0",
         "mri": "^1.2.0",
         "object-shape-tester": "^6.15.3",
@@ -46,7 +46,7 @@
         "url-vir": "^2.2.2"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.7.1",
+        "@augment-vir/test": "^32.7.2",
         "@types/node": "^26.6.6",
         "typescript": "^6.0.3",
         "vite": "^8.3.8",
