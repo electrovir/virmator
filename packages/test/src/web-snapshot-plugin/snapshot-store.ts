@@ -1,4 +1,3 @@
-import {check} from '@augment-vir/assert';
 import {
     ensureErrorAndPrependMessage,
     getOrSet,
@@ -10,6 +9,7 @@ import {
 import {existsSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
 import {relative} from 'node:path';
+import {checkValidShape, recordShape, unknownShape} from 'object-shape-tester';
 import {defineTypedCustomEvent, ListenTarget} from 'typed-event-target';
 import {type SnapshotPayload} from './snapshot-payload.js';
 
@@ -60,7 +60,15 @@ export class SnapshotStore extends ListenTarget<SnapshotStoreUpdateEvent> {
                 },
             );
 
-            if (!check.isObject(existingSnapshot)) {
+            if (
+                !checkValidShape(
+                    existingSnapshot,
+                    recordShape({
+                        keys: '',
+                        values: unknownShape(),
+                    }),
+                )
+            ) {
                 return {};
             }
 
