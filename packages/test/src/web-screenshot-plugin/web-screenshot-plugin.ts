@@ -139,7 +139,12 @@ export function screenshotPlugin(
                 const payload = rawPayload;
 
                 if (session.browser.type === 'playwright') {
-                    const browser = session.browser as PlaywrightLauncher;
+                    /**
+                     * Not `instanceof`: the project's own `@web/test-runner-playwright` install
+                     * creates the launcher, and it can be a different copy than this package's.
+                     */
+                    const browser = session.browser as typeof session.browser &
+                        Pick<PlaywrightLauncher, 'getPage'>;
                     const page = browser.getPage(session.id);
 
                     const elementHandle = await page.evaluateHandle(
