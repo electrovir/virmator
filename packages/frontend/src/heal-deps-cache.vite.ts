@@ -8,6 +8,8 @@ import {type PluginOption} from 'vite';
  * cache gets deleted out from under it, such as by `npm install` or by another `vite --force`
  * server sharing the same `node_modules`. Without this, Vite keeps serving 504 "Outdated Optimize
  * Dep" responses for the deleted files forever and the page stays blank.
+ *
+ * @category Util
  */
 export function healDepsCachePlugin(): PluginOption {
     return {

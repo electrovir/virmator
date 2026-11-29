@@ -1,6 +1,6 @@
 {
     "name": "@virmator/help",
-    "version": "14.38.0",
+    "version": "14.39.0",
     "description": "Default help plugin for virmator.",
     "keywords": [
         "virmator",
@@ -35,7 +35,7 @@
         "@augment-vir/assert": "^32.7.1",
         "@augment-vir/common": "^32.7.1",
         "@augment-vir/node": "^32.7.1",
-        "@virmator/core": "^14.38.0"
+        "@virmator/core": "^14.39.0"
     },
     "devDependencies": {
         "@augment-vir/test": "^32.7.1",

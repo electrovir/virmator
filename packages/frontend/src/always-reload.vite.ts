@@ -28,6 +28,8 @@ function mapToActualPaths(paths: Readonly<string[]>): Readonly<string[]> {
 /**
  * There are similar plugins out there that try to do this but they aren't aggressive enough. This
  * plugin literally always reloads on save, no questions asked.
+ *
+ * @category Util
  */
 export function alwaysReloadPlugin(
     config: Partial<{

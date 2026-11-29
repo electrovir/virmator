@@ -8,7 +8,9 @@ import {join, relative, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {type UserConfig} from 'vite';
 
+export * from './always-reload.vite.js';
 export * from './backend-proxy.vite.js';
+export * from './heal-deps-cache.vite.js';
 
 /**
  * A virmator plugin for running and building frontend packages.
