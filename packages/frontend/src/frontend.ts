@@ -8,6 +8,8 @@ import {join, relative, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {type UserConfig} from 'vite';
 
+export * from './backend-proxy.vite.js';
+
 /**
  * A virmator plugin for running and building frontend packages.
  *

@@ -39,7 +39,11 @@
         "@augment-vir/common": "^32.7.1",
         "@augment-vir/node": "^32.7.1",
         "@virmator/core": "^14.38.0",
-        "mri": "^1.2.0"
+        "config-vir": "^1.1.0",
+        "mri": "^1.2.0",
+        "object-shape-tester": "^6.15.3",
+        "tsx": "^4.23.15",
+        "url-vir": "^2.2.2"
     },
     "devDependencies": {
         "@augment-vir/test": "^32.7.1",

@@ -1,5 +1,9 @@
 import {log, logColors, replaceExtension} from '@augment-vir/common';
 import {alwaysReloadPlugin} from '@virmator/frontend/src/always-reload.vite.js';
+import {
+    backendProxyPlugin,
+    type BackendProxyOptions,
+} from '@virmator/frontend/src/backend-proxy.vite.js';
 import {healDepsCachePlugin} from '@virmator/frontend/src/heal-deps-cache.vite.js';
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
@@ -48,6 +52,12 @@ export type BaseConfigOptions = {
     packageDirPath?: string;
     /** Disables printing of server directory paths. */
     disableStartupLogs?: boolean;
+    /**
+     * Proxies dev server requests under a path to a local backend, only for pages loaded from the
+     * dev server's own addresses or from the `backendProxyOrigins` in the local frontend config:
+     * the repo's `.not-committed/virmator-frontend.*` file, or `backendProxy.localConfigPath`.
+     */
+    backendProxy?: BackendProxyOptions | undefined;
 };
 
 export type ConfigPaths = {
@@ -75,7 +85,11 @@ const externalDeps: string[] = [
     'playwright',
 ];
 
-export function createBaseConfig({forGitHubPages, packageDirPath}: BaseConfigOptions): {
+export function createBaseConfig({
+    forGitHubPages,
+    packageDirPath,
+    backendProxy,
+}: BaseConfigOptions): {
     baseConfig: UserConfig;
     basePaths: ConfigPaths;
 } {
@@ -112,6 +126,15 @@ export function createBaseConfig({forGitHubPages, packageDirPath}: BaseConfigOpt
             root: srcDir,
             plugins: [
                 ...basePlugins,
+                ...(backendProxy
+                    ? [
+                          backendProxyPlugin({
+                              ...backendProxy,
+                              isHttps: !!httpsOptions,
+                              repoRootPath: findGitRepoRoot(cwd),
+                          }),
+                      ]
+                    : []),
             ],
             build: {
                 outDir,
