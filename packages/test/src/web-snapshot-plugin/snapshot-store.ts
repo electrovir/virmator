@@ -9,6 +9,7 @@ import {
 import {existsSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
 import {relative} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {checkValidShape, recordShape, unknownShape} from 'object-shape-tester';
 import {defineTypedCustomEvent, ListenTarget} from 'typed-event-target';
 import {type SnapshotPayload} from './snapshot-payload.js';
@@ -44,7 +45,7 @@ export class SnapshotStore extends ListenTarget<SnapshotStoreUpdateEvent> {
         const snapshotFile = await getOrSet(this.snapshotFiles, testFilePath, async () => {
             const importPath = createSnapshotOutputPath(testFilePath);
             const existingSnapshot = await wrapInTry(
-                async () => (await import(importPath)).default,
+                async () => (await import(pathToFileURL(importPath).href)).default,
                 {
                     handleError(error) {
                         if (existsSync(importPath)) {
