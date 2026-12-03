@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {buildUrl, parseUrl} from 'url-vir';
 import {createServer as createViteServer} from 'vite';
-import {backendProxyPlugin} from './backend-proxy.vite.js';
+import {backendProxyPlugin, loadBackendProxyOrigins} from './backend-proxy.vite.js';
 
 const extraOrigin = 'https://my-app.example.ts.net';
 const evilOrigin = 'https://evil.example.com';
@@ -330,5 +330,52 @@ describe(backendProxyPlugin.name, () => {
                 ]);
             },
         );
+    });
+});
+
+describe(loadBackendProxyOrigins.name, () => {
+    async function withRepoRoot(callback: (repoRootPath: string) => Promise<void>) {
+        const repoRootPath = await mkdtemp(join(tmpdir(), 'virmator-backend-proxy-origins-'));
+        try {
+            await callback(repoRootPath);
+        } finally {
+            await rm(repoRootPath, {
+                recursive: true,
+                force: true,
+            });
+        }
+    }
+
+    it('reads origins from the default local config', async () => {
+        await withRepoRoot(async (repoRootPath) => {
+            await mkdir(join(repoRootPath, '.not-committed'));
+            await writeFile(
+                join(repoRootPath, '.not-committed', 'virmator-frontend.json'),
+                JSON.stringify({
+                    backendProxyOrigins: [
+                        extraOrigin,
+                    ],
+                }),
+            );
+
+            assert.deepEquals(
+                await loadBackendProxyOrigins({
+                    repoRootPath,
+                }),
+                [
+                    extraOrigin,
+                ],
+            );
+        });
+    });
+    it('returns no origins when the default local config does not exist', async () => {
+        await withRepoRoot(async (repoRootPath) => {
+            assert.deepEquals(
+                await loadBackendProxyOrigins({
+                    repoRootPath,
+                }),
+                [],
+            );
+        });
     });
 });

@@ -59,14 +59,24 @@ export const localFrontendConfigShape = defineShape({
  */
 export type LocalFrontendConfig = typeof localFrontendConfigShape.runtimeType;
 
-/** @returns Every extra origin from the local frontend config, or none when there is no config. */
-async function loadExtraOrigins({
+/**
+ * Loads the `backendProxyOrigins` that {@link backendProxyPlugin} accepts on top of the dev server's
+ * own addresses, so a backend can trust the same origins. Returns an empty array when the default
+ * `.not-committed/virmator-frontend.*` file doesn't exist.
+ *
+ * @category Util
+ * @throws When a configured origin has a path, query, or anything else beyond a bare origin, or
+ *   when an explicit `localConfigPath` doesn't exist.
+ */
+export async function loadBackendProxyOrigins({
     repoRootPath,
     localConfigPath,
-}: Readonly<{
-    repoRootPath: string;
-    localConfigPath: string | undefined;
-}>) {
+}: Readonly<
+    {
+        /** The git repo root, which holds the `.not-committed` folder. */
+        repoRootPath: string;
+    } & Pick<BackendProxyOptions, 'localConfigPath'>
+>) {
     const configPath = localConfigPath
         ? resolve(
               assertWrap.isTruthy(
@@ -173,7 +183,7 @@ export function backendProxyPlugin({
         repoRootPath: string;
     }
 >): PluginOption {
-    const extraOriginsPromise = loadExtraOrigins({
+    const extraOriginsPromise = loadBackendProxyOrigins({
         repoRootPath,
         localConfigPath,
     });
