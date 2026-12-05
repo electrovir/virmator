@@ -1,6 +1,6 @@
 {
     "name": "@virmator/plugin-testing",
-    "version": "14.40.0",
+    "version": "14.41.0",
     "description": "Testing for virmator plugins.",
     "keywords": [
         "virmator",
@@ -35,7 +35,7 @@
         "@augment-vir/common": "^32.7.2",
         "@augment-vir/node": "^32.7.2",
         "@augment-vir/test": "^32.7.2",
-        "@virmator/core": "^14.40.0"
+        "@virmator/core": "^14.41.0"
     },
     "devDependencies": {
         "@types/node": "^26.6.6",
