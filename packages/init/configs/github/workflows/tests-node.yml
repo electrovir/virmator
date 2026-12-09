@@ -12,6 +12,8 @@ concurrency:
 jobs:
     tests:
         runs-on: ${{ matrix.os }}
+        # Fail a hung test runner instead of waiting out GitHub's 6-hour default.
+        timeout-minutes: 45
         strategy:
             fail-fast: false
             matrix:
