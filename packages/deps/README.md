@@ -21,6 +21,7 @@ A default plugin for [virmator](https://www.npmjs.com/package/virmator).
 
             -   Examples
                 -   `virmator deps check`
+                -   use a config file outside the default location: `virmator deps check --config packages/config/src/dep-cruiser.config.cts`
             -   Configs
                 -   configs/dep-cruiser.config.cts
             -   Deps
@@ -48,6 +49,7 @@ A default plugin for [virmator](https://www.npmjs.com/package/virmator).
                 -   upgrade all packages matching a glob: `virmator deps upgrade "@augment-vir/*"`
                 -   upgrade matches to a specific version: `virmator deps upgrade "my-package@^2.0.0"`
                 -   forward npm flags (e.g. bypass min-release-age): `virmator deps upgrade "@augment-vir/*" --min-release-age 0`
+                -   use a config file outside the default location: `virmator deps upgrade --config packages/config/src/ncu.config.ts`
             -   Configs
                 -   configs/ncu.config.ts
             -   Deps

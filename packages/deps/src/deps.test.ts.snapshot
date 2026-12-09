@@ -132,14 +132,9 @@ exports[`Deps > passes valid mono repo deps 1`] = `
 exports[`Deps > passes with custom config 1`] = `
 {
   "logs": {
-    "stdout": "Copied dep-cruiser.config.cts\\n> npx depcruise src --config dep-cruiser.cjs\\n\\n✔ no dependency violations found (1 modules, 0 dependencies cruised)\\n\\ndeps finished."
+    "stdout": "> npx depcruise --config node_modules/.virmator/dep-cruiser.config.cjs src\\n\\n✔ no dependency violations found (1 modules, 0 dependencies cruised)\\n\\ndeps finished."
   },
-  "cwd": "packages/deps/test-files/with-config",
-  "contentsDiff": {
-    "configs": {
-      "dep-cruiser.config.cts": "import {defineConfig} from '@virmator/deps/configs/dep-cruiser.config.base.js';\\nimport {type IConfiguration} from 'dependency-cruiser';\\n\\nconst baseConfig = defineConfig({\\n    fileExceptions: {\\n        // enter file exceptions by rule name here\\n        'no-orphans': {\\n            from: [\\n                'src/index\\\\\\\\.ts$',\\n            ],\\n        },\\n    },\\n    omitRules: [\\n        // enter rule names here to omit\\n    ],\\n});\\n\\nconst depCruiserConfig: IConfiguration = {\\n    ...baseConfig,\\n};\\n\\nmodule.exports = depCruiserConfig;\\n"
-    }
-  }
+  "cwd": "packages/deps/test-files/with-config"
 }
 `;
 

@@ -13,7 +13,7 @@ import {
 } from '@virmator/core';
 import mri from 'mri';
 import {appendFile, rm} from 'node:fs/promises';
-import {join, relative} from 'node:path';
+import {join, relative, resolve} from 'node:path';
 import {findUnusedPackageDependencies} from './find-unused-package-dependencies.js';
 import {listRegenNodeModulesDirs} from './regen-node-modules.js';
 import {runArgBasedUpgrade} from './upgrade-deps.js';
@@ -56,6 +56,42 @@ export function getUnusedPackageDirPaths({
               }),
           ]
         : [cwdPackagePath];
+}
+
+/**
+ * Splits a `--config <path>` flag out of CLI args, so the config can be compiled before the
+ * remaining args are forwarded to the underlying CLI.
+ *
+ * @category Internal
+ * @returns The config path resolved against `cwd` (`undefined` when the flag is absent) and the
+ *   args without the flag.
+ */
+export function extractConfigFlag({
+    args,
+    cwd,
+}: Readonly<{
+    args: ReadonlyArray<string>;
+    cwd: string;
+}>) {
+    const flagIndex = args.indexOf('--config');
+
+    if (flagIndex === -1) {
+        return {
+            configPath: undefined,
+            remainingArgs: [...args],
+        };
+    }
+
+    const configPathArg = args[flagIndex + 1];
+
+    if (!configPathArg) {
+        throw new VirmatorNoTraceError('Missing a path after --config.');
+    }
+
+    return {
+        configPath: resolve(cwd, configPathArg),
+        remainingArgs: args.toSpliced(flagIndex, 2),
+    };
 }
 
 /** @category Internal */
@@ -133,6 +169,11 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                                 {
                                     content: 'virmator deps check',
                                 },
+                                {
+                                    title: 'use a config file outside the default location',
+                                    content:
+                                        'virmator deps check --config packages/config/src/dep-cruiser.config.cts',
+                                },
                             ],
                         },
                         configFiles: {
@@ -148,6 +189,7 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                                     [PackageType.MonoRoot]: true,
                                 },
                                 required: true,
+                                configFlags: ['--config'],
                             },
                         },
                         npmDeps: {
@@ -227,6 +269,11 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                                     content:
                                         'virmator deps upgrade "@augment-vir/*" --min-release-age 0',
                                 },
+                                {
+                                    title: 'use a config file outside the default location',
+                                    content:
+                                        'virmator deps upgrade --config packages/config/src/ncu.config.ts',
+                                },
                             ],
                         },
                         configFiles: {
@@ -293,16 +340,20 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
         cwd,
     }) => {
         if (usedCommands.deps?.subCommands.check) {
-            const args = mri(filteredArgs);
-
-            const pathToCheck: string = args._.length ? '' : 'src';
+            const {configPath: inputConfigPath, remainingArgs} = extractConfigFlag({
+                args: filteredArgs,
+                cwd,
+            });
+            const pathToCheck: string = mri(remainingArgs)._.length ? '' : 'src';
 
             await withCompiledTsFile(
                 {
-                    inputPath: join(
-                        monoRepoRootPath,
-                        configs.deps.subCommands.check.configs.depCruiser.copyToPath,
-                    ),
+                    inputPath:
+                        inputConfigPath ||
+                        join(
+                            monoRepoRootPath,
+                            configs.deps.subCommands.check.configs.depCruiser.copyToPath,
+                        ),
                     outputPath: join(
                         cwdPackagePath,
                         'node_modules',
@@ -312,27 +363,23 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                 },
                 JsModuleType.Cjs,
                 async (configPath) => {
-                    function buildConfigFlags(relativeTo: string) {
-                        return args['config']
-                            ? ['']
-                            : [
-                                  '--config',
-                                  toPosixPath(relative(relativeTo, configPath)),
-                              ];
-                    }
+                    const configFlags = [
+                        '--config',
+                        toPosixPath(relative(cwd, configPath)),
+                    ];
 
                     if (packageType === PackageType.MonoRoot) {
                         await runShellCommand(
                             [
                                 'npx',
                                 'depcruise',
-                                ...buildConfigFlags(cwd),
+                                ...configFlags,
                                 ...monoRepoPackages.map(({relativePath}) => {
                                     return pathToCheck
                                         ? toPosixPath(join(relativePath, pathToCheck))
                                         : '';
                                 }),
-                                ...filteredArgs,
+                                ...remainingArgs,
                             ]
                                 .filter(check.isTruthy)
                                 .join(' '),
@@ -342,9 +389,9 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                             [
                                 'npx',
                                 'depcruise',
-                                ...buildConfigFlags(cwd),
+                                ...configFlags,
                                 pathToCheck,
-                                ...filteredArgs,
+                                ...remainingArgs,
                             ]
                                 .filter(check.isTruthy)
                                 .join(' '),
@@ -397,17 +444,26 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                     runShellCommand,
                 });
             } else {
-                await copyConfigFile({
-                    config: configs.deps.subCommands.upgrade.configs.ncu,
-                    log,
+                const {configPath: inputConfigPath} = extractConfigFlag({
+                    args: filteredArgs,
+                    cwd,
                 });
+
+                if (!inputConfigPath) {
+                    await copyConfigFile({
+                        config: configs.deps.subCommands.upgrade.configs.ncu,
+                        log,
+                    });
+                }
 
                 await withCompiledTsFile(
                     {
-                        inputPath: join(
-                            monoRepoRootPath,
-                            configs.deps.subCommands.upgrade.configs.ncu.copyToPath,
-                        ),
+                        inputPath:
+                            inputConfigPath ||
+                            join(
+                                monoRepoRootPath,
+                                configs.deps.subCommands.upgrade.configs.ncu.copyToPath,
+                            ),
                         outputPath: join(
                             cwdPackagePath,
                             'node_modules',

@@ -4,7 +4,12 @@ import {describe, it, type UniversalTestContext} from '@augment-vir/test';
 import {PackageType, virmatorFlags} from '@virmator/core';
 import {testPlugin} from '@virmator/plugin-testing';
 import {join, resolve} from 'node:path';
-import {buildNcuCommand, getUnusedPackageDirPaths, virmatorDepsPlugin} from './deps.js';
+import {
+    buildNcuCommand,
+    extractConfigFlag,
+    getUnusedPackageDirPaths,
+    virmatorDepsPlugin,
+} from './deps.js';
 
 const packageDir = resolve(import.meta.dirname, '..');
 
@@ -55,6 +60,60 @@ describe(getUnusedPackageDirPaths.name, () => {
                 '/repo/packages/a',
                 '/repo/packages/b',
             ],
+        );
+    });
+});
+
+describe(extractConfigFlag.name, () => {
+    it('splits the config path out of the forwarded args', () => {
+        assert.deepEquals(
+            [
+                extractConfigFlag({
+                    args: [
+                        'src',
+                        '--config',
+                        'packages/config/src/dep-cruiser.config.cts',
+                        '--verbose',
+                    ],
+                    cwd: '/repo',
+                }),
+                extractConfigFlag({
+                    args: [
+                        'src',
+                    ],
+                    cwd: '/repo',
+                }),
+            ],
+            [
+                {
+                    configPath: '/repo/packages/config/src/dep-cruiser.config.cts',
+                    remainingArgs: [
+                        'src',
+                        '--verbose',
+                    ],
+                },
+                {
+                    configPath: undefined,
+                    remainingArgs: [
+                        'src',
+                    ],
+                },
+            ],
+        );
+    });
+    it('rejects a config flag without a path', () => {
+        assert.throws(
+            () => {
+                return extractConfigFlag({
+                    args: [
+                        '--config',
+                    ],
+                    cwd: '/repo',
+                });
+            },
+            {
+                matchMessage: 'Missing a path after --config.',
+            },
         );
     });
 });

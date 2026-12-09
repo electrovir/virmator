@@ -1,6 +1,6 @@
 {
     "name": "@virmator/init",
-    "version": "14.41.0",
+    "version": "14.42.0",
     "description": "Default init plugin for virmator.",
     "keywords": [
         "virmator",
@@ -34,7 +34,7 @@
         "@augment-vir/assert": "^32.8.1",
         "@augment-vir/common": "^32.8.1",
         "@augment-vir/node": "^32.8.1",
-        "@virmator/core": "^14.41.0",
+        "@virmator/core": "^14.42.0",
         "simple-git": "^4.1.0"
     },
     "devDependencies": {
