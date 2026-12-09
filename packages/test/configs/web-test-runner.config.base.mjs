@@ -1,3 +1,4 @@
+import {withBrowserStopTimeout} from '@virmator/test/dist/browser-stop-timeout.js';
 import {footprintDirEnvVarName} from '@virmator/test/dist/footprint-dir-env-var.js';
 import {screenshotPlugin} from '@virmator/test/dist/web-screenshot-plugin/web-screenshot-plugin.js';
 import {snapshotPlugin} from '@virmator/test/dist/web-snapshot-plugin/web-snapshot-plugin.js';
@@ -109,17 +110,19 @@ export function defineConfig({coveragePercent = 0, packageRootDirPath = ''}) {
                   product: 'webkit',
               });
 
-    const browsers = process.argv.includes('--one-browser')
-        ? [singleBrowser]
-        : [
-              createChromiumLauncher(),
-              playwrightLauncher({
-                  product: 'webkit',
-              }),
-              playwrightLauncher({
-                  product: 'firefox',
-              }),
-          ];
+    const browsers = (
+        process.argv.includes('--one-browser')
+            ? [singleBrowser]
+            : [
+                  createChromiumLauncher(),
+                  playwrightLauncher({
+                      product: 'webkit',
+                  }),
+                  playwrightLauncher({
+                      product: 'firefox',
+                  }),
+              ]
+    ).map((launcher) => withBrowserStopTimeout(launcher));
 
     /** @type {import('@web/test-runner').TestRunnerConfig} */
     const webTestRunnerConfig = {
