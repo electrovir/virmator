@@ -9,6 +9,9 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
+permissions:
+    contents: read
+
 jobs:
     tests:
         runs-on: ${{ matrix.os }}
@@ -17,8 +20,8 @@ jobs:
             matrix:
                 os: [macos-latest, ubuntu-latest, windows-latest]
         steps:
-            - uses: actions/checkout@v4.1.7
-            - uses: actions/setup-node@v4.0.3
+            - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+            - uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b # v4.0.3
               with:
                   node-version-file: '.nvmrc'
             # handle NPM / Node.js repeatedly bricking their npm setup on Windows
