@@ -35,9 +35,9 @@
         "test:update": "npm test update"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.2",
-        "@augment-vir/common": "^32.7.2",
-        "@augment-vir/node": "^32.7.2",
+        "@augment-vir/assert": "^32.8.1",
+        "@augment-vir/common": "^32.8.1",
+        "@augment-vir/node": "^32.8.1",
         "@virmator/core": "^14.41.0",
         "config-vir": "^1.1.0",
         "mri": "^1.2.0",
@@ -46,10 +46,10 @@
         "url-vir": "^2.2.2"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.7.2",
-        "@types/node": "^26.6.6",
+        "@augment-vir/test": "^32.8.1",
+        "@types/node": "^26.6.11",
         "typescript": "^6.0.3",
-        "vite": "^8.3.8",
+        "vite": "^8.4.1",
         "vite-tsconfig-paths": "^6.1.1"
     },
     "engines": {

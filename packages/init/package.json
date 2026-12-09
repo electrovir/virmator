@@ -31,17 +31,17 @@
         "test:update": "npm test"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.2",
-        "@augment-vir/common": "^32.7.2",
-        "@augment-vir/node": "^32.7.2",
+        "@augment-vir/assert": "^32.8.1",
+        "@augment-vir/common": "^32.8.1",
+        "@augment-vir/node": "^32.8.1",
         "@virmator/core": "^14.41.0",
         "simple-git": "^4.1.0"
     },
     "devDependencies": {
-        "@types/node": "^26.6.6",
+        "@types/node": "^26.6.11",
         "element-vir": "^27.0.2",
         "mono-vir": "^2.5.1",
-        "node-modules-link": "^0.1.0",
+        "node-modules-link": "^0.2.0",
         "pull-request-vir": "^1.8.5",
         "runstorm": "^1.1.1",
         "tsx": "^4.23.15"

@@ -28,15 +28,15 @@
         "test:update": "npm start"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.2",
-        "@augment-vir/common": "^32.7.2",
-        "@augment-vir/node": "^32.7.2",
+        "@augment-vir/assert": "^32.8.1",
+        "@augment-vir/common": "^32.8.1",
+        "@augment-vir/node": "^32.8.1",
         "mri": "^1.2.0",
         "tsx": "^4.23.15",
         "virmator": "^14.41.0"
     },
     "devDependencies": {
-        "@types/node": "^26.6.6"
+        "@types/node": "^26.6.11"
     },
     "engines": {
         "node": ">=22"
