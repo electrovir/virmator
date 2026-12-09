@@ -388,17 +388,7 @@ export function wrapLines(input: string, limit: number, format: Formatter): stri
                     lines[index] = keptPortion;
                     wrappedPart = `${lastWordMatch}${wrappedPart.trim()}`;
                 } else {
-                    /**
-                     * Either `replacementLine` has no word boundary at all (one long unbroken
-                     * token, like a URL, fills the whole limit), or its only whitespace is leading
-                     * indent, so "the last word" is effectively the entire line. In both cases
-                     * there's no word boundary that actually shortens this line: shifting the
-                     * "word" down would just re-produce a same-length, over-`limit` line next
-                     * iteration (`currentIndent` below re-adds the same indent every time), looping
-                     * forever without ever consuming the token. Hard-wrap at the limit instead —
-                     * it's guaranteed to make progress, since `wrappedPart` (from
-                     * `line.slice(limit)`, untouched here) is strictly shorter than `line`.
-                     */
+                    // no whitespace shortens this line, so shifting a word down would loop forever
                     lines[index] = replacementLine.trimEnd();
                 }
             }
