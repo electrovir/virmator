@@ -81,8 +81,8 @@ export function alwaysReloadPlugin(
                         path: '*',
                     });
                     const resolvedUrls = [
-                        ...(server.resolvedUrls?.local ?? []),
-                        ...(server.resolvedUrls?.network ?? []),
+                        ...(server.resolvedUrls?.local || []),
+                        ...(server.resolvedUrls?.network || []),
                     ].join(' ');
                     const urlsSuffix = resolvedUrls ? ` ${resolvedUrls}` : '';
                     server.config.logger.info(

@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {logColors, RuntimeEnv} from '@augment-vir/common';
+import {logColors, RuntimeEnv, type SelectFrom} from '@augment-vir/common';
 import {
     copyConfigFile,
     defineVirmatorPlugin,
@@ -142,7 +142,11 @@ export const virmatorCompilePlugin = defineVirmatorPlugin(
 );
 
 async function createCompileCommandString(
-    {cwd, cliInputs, log}: Pick<VirmatorPluginExecutorParams<any>, 'cwd' | 'cliInputs' | 'log'>,
+    {
+        cwd,
+        cliInputs,
+        log,
+    }: SelectFrom<VirmatorPluginExecutorParams<any>, {cwd: true; cliInputs: true; log: true}>,
     packageName: string | undefined,
     color?: ColorKey | undefined,
 ): Promise<string> {

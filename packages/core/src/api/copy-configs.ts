@@ -4,6 +4,7 @@ import {
     type Logger,
     type MaybePromise,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {existsSync} from 'node:fs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -124,7 +125,9 @@ export async function copyPluginConfigs({
  * @category Util
  */
 export type CopyConfigFileParams = {
-    config: Readonly<Pick<VirmatorPluginResolvedConfigFile, 'fullCopyFromPath' | 'fullCopyToPath'>>;
+    config: Readonly<
+        SelectFrom<VirmatorPluginResolvedConfigFile, {fullCopyFromPath: true; fullCopyToPath: true}>
+    >;
     log: Logger;
 } & PartialWithUndefined<{
     /**

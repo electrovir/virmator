@@ -10,6 +10,7 @@ import {
     log,
     omitObjectKeys,
     replaceExtension,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {joinFilesToDir, writeFileAndDir} from '@augment-vir/node';
 import {type TestRunnerPlugin} from '@web/test-runner-core';
@@ -144,7 +145,7 @@ export function screenshotPlugin(
                      * creates the launcher, and it can be a different copy than this package's.
                      */
                     const browser = session.browser as typeof session.browser &
-                        Pick<PlaywrightLauncher, 'getPage'>;
+                        SelectFrom<PlaywrightLauncher, {getPage: true}>;
                     const page = browser.getPage(session.id);
 
                     const elementHandle = await page.evaluateHandle(

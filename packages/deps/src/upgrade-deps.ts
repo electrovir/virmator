@@ -71,8 +71,8 @@ export function buildUpgradeMatches({
                     return innerAccumulator;
                 }
                 const packageDir = dirname(usage.requiredBy);
-                const existingDepsByKey = innerAccumulator[packageDir] ?? {};
-                const existingDeps = existingDepsByKey[usage.dependencyKey] ?? [];
+                const existingDepsByKey = innerAccumulator[packageDir] || {};
+                const existingDeps = existingDepsByKey[usage.dependencyKey] || [];
                 return {
                     ...innerAccumulator,
                     [packageDir]: {

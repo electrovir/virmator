@@ -80,7 +80,7 @@ const rule: Rule.RuleModule = {
 
             const className = node.id?.name;
             context.report({
-                node: node.id ?? node,
+                node: node.id || node,
                 messageId: 'missingErrorNameField',
                 /**
                  * Only autofix when the class name is derivable (named declarations and named class

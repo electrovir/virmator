@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {RuntimeEnv} from '@augment-vir/common';
+import {RuntimeEnv, type SelectFrom} from '@augment-vir/common';
 import {interpolationSafeWindowsPath, toPosixPath} from '@augment-vir/node';
 import {
     defineVirmatorPlugin,
@@ -639,7 +639,7 @@ async function createTestThatImportsAllFilesForCoverage({
     cwd,
     allFilesTestFilePath,
 }: Readonly<{
-    webTestRunnerConfig: Partial<Pick<TestRunnerConfig, 'coverageConfig'>>;
+    webTestRunnerConfig: Partial<SelectFrom<TestRunnerConfig, {coverageConfig: true}>>;
     cwd: string;
     allFilesTestFilePath: string;
 }>) {

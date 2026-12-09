@@ -65,7 +65,7 @@ function findRemoveDuplicatesImport(program: Readonly<Rule.Node>): RemoveDuplica
             return {
                 usableLocalName: accum.usableLocalName || localName,
                 extensibleDeclaration:
-                    accum.extensibleDeclaration ??
+                    accum.extensibleDeclaration ||
                     (namedSpecifiers.length > 0 ? importDecl : undefined),
             };
         },
@@ -201,7 +201,7 @@ const rule: Rule.RuleModule = {
                                 const anchorNode =
                                     program.body.find(
                                         (bodyNode) => bodyNode.type === 'ImportDeclaration',
-                                    ) ?? program.body[0];
+                                    ) || program.body[0];
 
                                 if (anchorNode) {
                                     yield fixer.insertTextBefore(

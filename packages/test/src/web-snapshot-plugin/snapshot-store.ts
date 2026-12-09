@@ -5,6 +5,7 @@ import {
     wrapInTry,
     type MaybePromise,
     type PromiseQueue,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {existsSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
@@ -124,7 +125,7 @@ export class SnapshotStore extends ListenTarget<SnapshotStoreUpdateEvent> {
 
     public async getSnapshot(
         testFilePath: string,
-        payload: Readonly<Pick<SnapshotPayload, 'name'>>,
+        payload: Readonly<SelectFrom<SnapshotPayload, {name: true}>>,
     ) {
         try {
             const snapshotFile = await this.getCachedSnapshotFile(testFilePath);

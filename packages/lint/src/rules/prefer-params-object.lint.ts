@@ -231,7 +231,7 @@ const rule: Rule.RuleModule = {
             context.report({
                 node,
                 messageId,
-                fix: buildParamsObjectFix(realParams, sourceCode) ?? null,
+                fix: buildParamsObjectFix(realParams, sourceCode) || null,
             });
         }
 

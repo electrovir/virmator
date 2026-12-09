@@ -53,8 +53,8 @@ const rule: Rule.RuleModule = {
                         const closeParens = sourceCode.getTokensAfter(node.body, {
                             count: openParens.length,
                         });
-                        const startToken = openParens[0] ?? sourceCode.getFirstToken(node.body);
-                        const endToken = closeParens.at(-1) ?? sourceCode.getLastToken(node.body);
+                        const startToken = openParens[0] || sourceCode.getFirstToken(node.body);
+                        const endToken = closeParens.at(-1) || sourceCode.getLastToken(node.body);
 
                         if (
                             !startToken ||

@@ -16,7 +16,7 @@ const rule: Rule.RuleModule = {
                 context.report({
                     node,
                     /** Report just the `switch` keyword so a long switch body isn't all underlined. */
-                    loc: context.sourceCode.getFirstToken(node)?.loc ?? node.loc ?? undefined,
+                    loc: context.sourceCode.getFirstToken(node)?.loc || node.loc || undefined,
                     messageId: 'noSwitch',
                 });
             },

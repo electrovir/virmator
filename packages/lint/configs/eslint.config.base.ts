@@ -24,10 +24,12 @@ import preferIfElseChainRule from '../src/rules/prefer-if-else-chain.lint.js';
 import preferLooseNullishEqualityRule from '../src/rules/prefer-loose-nullish-equality.lint.js';
 import preferMapEnumToObjectRule from '../src/rules/prefer-map-enum-to-object.lint.js';
 import preferMultilineArrowBlockBodyRule from '../src/rules/prefer-multiline-arrow-block-body.lint.js';
+import preferOrOverNullishCoalescingRule from '../src/rules/prefer-or-over-nullish-coalescing.lint.js';
 import preferParamsObjectRule from '../src/rules/prefer-params-object.lint.js';
 import preferParseUrlRule from '../src/rules/prefer-parse-url.lint.js';
 import preferProtectedOverPrivateRule from '../src/rules/prefer-protected-over-private.lint.js';
 import preferRemoveDuplicatesRule from '../src/rules/prefer-remove-duplicates.lint.js';
+import preferSelectFromRule from '../src/rules/prefer-select-from.lint.js';
 import preferSingleQuotesRule from '../src/rules/prefer-single-quotes.lint.js';
 import preferToSortedRule from '../src/rules/prefer-to-sorted.lint.js';
 import requireElseForTerminalBranchRule from '../src/rules/require-else-for-terminal-branch.lint.js';
@@ -140,10 +142,12 @@ export function defineEslintConfig(repoDir: string) {
                         'prefer-loose-nullish-equality': preferLooseNullishEqualityRule,
                         'prefer-map-enum-to-object': preferMapEnumToObjectRule,
                         'prefer-multiline-arrow-block-body': preferMultilineArrowBlockBodyRule,
+                        'prefer-or-over-nullish-coalescing': preferOrOverNullishCoalescingRule,
                         'prefer-params-object': preferParamsObjectRule,
                         'prefer-parse-url': preferParseUrlRule,
                         'prefer-protected-over-private': preferProtectedOverPrivateRule,
                         'prefer-remove-duplicates': preferRemoveDuplicatesRule,
+                        'prefer-select-from': preferSelectFromRule,
                         'prefer-single-quotes': preferSingleQuotesRule,
                         'prefer-to-sorted': preferToSortedRule,
                         'require-else-for-terminal-branch': requireElseForTerminalBranchRule,
@@ -278,10 +282,12 @@ export function defineEslintConfig(repoDir: string) {
                 '@virmator/prefer-loose-nullish-equality': 'error',
                 '@virmator/prefer-map-enum-to-object': 'error',
                 '@virmator/prefer-multiline-arrow-block-body': 'error',
+                '@virmator/prefer-or-over-nullish-coalescing': 'error',
                 '@virmator/prefer-params-object': 'error',
                 '@virmator/prefer-parse-url': 'error',
                 '@virmator/prefer-protected-over-private': 'error',
                 '@virmator/prefer-remove-duplicates': 'error',
+                '@virmator/prefer-select-from': 'error',
                 '@virmator/prefer-single-quotes': 'error',
                 '@virmator/prefer-to-sorted': 'error',
                 '@virmator/require-else-for-terminal-branch': 'error',

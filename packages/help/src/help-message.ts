@@ -6,6 +6,7 @@ import {
     mapObjectValues,
     type PartialWithUndefined,
     safeMatch,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {toPosixPath} from '@augment-vir/node';
 import {
@@ -41,7 +42,7 @@ function flattenCommands(
  * @category Util
  */
 export type GenerateHelpMessageFromPluginsParams = {
-    plugins: ReadonlyArray<Readonly<Pick<VirmatorPlugin, 'cliCommands'>>>;
+    plugins: ReadonlyArray<Readonly<SelectFrom<VirmatorPlugin, {cliCommands: true}>>>;
     syntax: HelpMessageSyntax;
 } & PartialWithUndefined<{
     hideVirmatorExplanations: boolean;

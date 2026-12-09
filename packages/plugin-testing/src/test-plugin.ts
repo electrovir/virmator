@@ -149,7 +149,7 @@ export async function testPlugin({
     });
 
     const fullExcludeList = [
-        ...(options.excludeContents ?? []),
+        ...(options.excludeContents || []),
         ...defaultContentsExcludeList,
     ];
 
@@ -196,7 +196,7 @@ export async function testPlugin({
         const result: TestPluginResult = {
             logs: mapObjectValues(logs, (logType, logs) => {
                 return toPosixPath(
-                    (options.logTransform ?? defaultLogTransform)(logType, logs.join('\n')),
+                    (options.logTransform || defaultLogTransform)(logType, logs.join('\n')),
                 ).replaceAll('\r', '');
             }),
             cwd: toPosixPath(relative(monoRepoDir, cwd)),

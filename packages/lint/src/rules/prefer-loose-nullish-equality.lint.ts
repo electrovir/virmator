@@ -100,7 +100,7 @@ const rule: Rule.RuleModule = {
                     return;
                 }
 
-                const comparedNullishKind = leftNullishKind ?? rightNullishKind;
+                const comparedNullishKind = leftNullishKind || rightNullishKind;
                 const valueNode = leftNullishKind ? node.right : node.left;
                 const nullishMembers = getNullishMembers({
                     node: valueNode,

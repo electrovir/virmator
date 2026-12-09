@@ -1,3 +1,4 @@
+import {type SelectFrom} from '@augment-vir/common';
 import {type MonoRepoPackage} from '@virmator/core';
 import {join} from 'node:path';
 
@@ -11,7 +12,7 @@ export function listRegenNodeModulesDirs({
     monoRepoPackages,
 }: {
     monoRepoRootPath: string;
-    monoRepoPackages: ReadonlyArray<Pick<MonoRepoPackage, 'relativePath'>>;
+    monoRepoPackages: ReadonlyArray<SelectFrom<MonoRepoPackage, {relativePath: true}>>;
 }): string[] {
     return [
         ...monoRepoPackages.map((monoPackage) => {

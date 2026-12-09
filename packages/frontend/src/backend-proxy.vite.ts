@@ -4,6 +4,7 @@ import {
     getObjectTypedValues,
     HttpStatus,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {findConfigFile, loadConfig} from 'config-vir';
 import {networkInterfaces} from 'node:os';
@@ -75,7 +76,7 @@ export async function loadBackendProxyOrigins({
     {
         /** The git repo root, which holds the `.not-committed` folder. */
         repoRootPath: string;
-    } & Pick<BackendProxyOptions, 'localConfigPath'>
+    } & SelectFrom<BackendProxyOptions, {localConfigPath: true}>
 >) {
     const configPath = localConfigPath
         ? resolve(
@@ -115,7 +116,7 @@ function readServerOrigins({
     server,
     isHttps,
 }: Readonly<{
-    server: Readonly<Pick<ViteDevServer, 'resolvedUrls' | 'httpServer'>>;
+    server: Readonly<SelectFrom<ViteDevServer, {resolvedUrls: true; httpServer: true}>>;
     isHttps: boolean | undefined;
 }>) {
     const resolvedOrigins = [

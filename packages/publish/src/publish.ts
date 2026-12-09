@@ -5,7 +5,6 @@ import {
     type Logger,
     type PackageJson,
     safeMatch,
-    type SetRequired,
     wrapInTry,
 } from '@augment-vir/common';
 import {
@@ -494,7 +493,11 @@ async function doChangesExist(repoDirPath: string): Promise<boolean> {
 
 async function isVersionPublished(
     latestVersion: string,
-    allPackageJsonFiles: ReadonlyArray<Readonly<Pick<SetRequired<PackageJson, 'name'>, 'name'>>>,
+    allPackageJsonFiles: ReadonlyArray<
+        Readonly<{
+            name: string;
+        }>
+    >,
 ): Promise<boolean> {
     let hasBeenPublished = false;
 

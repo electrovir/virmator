@@ -26,7 +26,7 @@ function parseWordsComment(comment: Comment): WordsComment | undefined {
         return undefined;
     }
 
-    const unnormalizedWords = (directiveMatch[1] ?? '')
+    const unnormalizedWords = (directiveMatch[1] || '')
         .trim()
         .split(/[\s,]+/)
         .filter((word) => word !== '');
@@ -132,7 +132,7 @@ const rule: Rule.RuleModule = {
 
                 if (!extraWordsComments.length) {
                     context.report({
-                        loc: firstWordsComment.comment.loc ?? {
+                        loc: firstWordsComment.comment.loc || {
                             start: sourceCode.getLocFromIndex(firstWordsComment.range[0]),
                             end: sourceCode.getLocFromIndex(firstWordsComment.range[1]),
                         },
@@ -151,7 +151,7 @@ const rule: Rule.RuleModule = {
 
                 extraWordsComments.forEach((extraWordsComment, extraIndex) => {
                     context.report({
-                        loc: extraWordsComment.comment.loc ?? {
+                        loc: extraWordsComment.comment.loc || {
                             start: sourceCode.getLocFromIndex(extraWordsComment.range[0]),
                             end: sourceCode.getLocFromIndex(extraWordsComment.range[1]),
                         },

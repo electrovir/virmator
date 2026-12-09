@@ -33,7 +33,7 @@ function getStaticStringValue(node: Node | undefined): string | undefined {
         node.expressions.length === 0 &&
         node.quasis[0]
     ) {
-        return node.quasis[0].value.cooked ?? undefined;
+        return node.quasis[0].value.cooked || undefined;
     } else {
         return undefined;
     }
