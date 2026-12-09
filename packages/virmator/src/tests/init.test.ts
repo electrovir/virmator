@@ -11,6 +11,15 @@ const packageDir = resolve(import.meta.dirname, '..', '..');
 
 const testFilesDir = join(packageDir, 'test-files');
 
+/**
+ * `init` installs `pull-request-vir`, whose `virmator: '*'` peer npm would otherwise install too,
+ * at the newest published version. On a release push that version is published moments before its
+ * `@virmator/*` sub-packages, so the install 404s. Nothing here runs that peer, and npm never saves
+ * auto-installed peers to `package.json`, so skipping them leaves the snapshots unchanged. Node's
+ * test runner runs each test file in its own process, so this only affects this file.
+ */
+process.env.npm_config_legacy_peer_deps = 'true';
+
 describe(virmatorInitPlugin.name, () => {
     async function testDocsPlugin({
         shouldPass,

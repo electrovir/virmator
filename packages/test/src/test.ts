@@ -13,9 +13,10 @@ import {glob} from 'glob';
 import mri from 'mri';
 import {existsSync} from 'node:fs';
 import {mkdir, rm, writeFile} from 'node:fs/promises';
-import {extname, join, relative, sep} from 'node:path';
+import {join, relative, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {footprintDirEnvVarName} from './footprint-dir-env-var.js';
+import {isTestFileArg, quoteTestFileArg, stripWrappingQuotes} from './test-file-args.js';
 
 /** Turns on per-test coverage recording. */
 const footprintFlag = '--footprint';
@@ -328,20 +329,9 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
         const args = mri(filteredArgs);
         const {rawFileArgs, otherArgs} = filteredArgs.reduce(
             (accum, arg) => {
-                if (
-                    !arg.startsWith('-') &&
-                    [
-                        '.js',
-                        '.jsx',
-                        '.cjs',
-                        '.mjs',
-                        '.ts',
-                        '.tsx',
-                        '.cts',
-                        '.mts',
-                    ].includes(extname(arg))
-                ) {
-                    accum.rawFileArgs.push(arg);
+                const unquotedArg = stripWrappingQuotes(arg);
+                if (isTestFileArg(unquotedArg)) {
+                    accum.rawFileArgs.push(unquotedArg);
                 } else {
                     accum.otherArgs.push(arg);
                 }
@@ -399,8 +389,11 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
                 }
 
                 const workspaceRelativeArgs = filteredArgs.map((arg) => {
-                    if (rawFileArgs.includes(arg)) {
-                        return relative(targetWorkspace.fullPath, join(monoRepoRootPath, arg));
+                    const unquotedArg = stripWrappingQuotes(arg);
+                    if (isTestFileArg(unquotedArg)) {
+                        return quoteTestFileArg(
+                            relative(targetWorkspace.fullPath, join(monoRepoRootPath, unquotedArg)),
+                        );
                     }
                     return arg;
                 });
@@ -432,6 +425,12 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
                 return;
             }
         }
+
+        await assertTestFileArgsMatch({
+            fileArgs,
+            cwd,
+        });
+        const quotedFileArgs = fileArgs.map(quoteTestFileArg);
 
         if (usedCommands.test?.subCommands.web) {
             const allFilesTestFilePath = join(cwd, 'src', 'all-files-for-code-coverage.test.ts');
@@ -482,7 +481,7 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
                     ...runnerArgs,
                     ...updateTestArgs,
                     includeCoverage ? '--coverage' : '',
-                    ...fileArgs,
+                    ...quotedFileArgs,
                 ]
                     .filter(check.isTruthy)
                     .join(' ');
@@ -533,7 +532,7 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
 
             const updateSnapshotsArgs = shouldUpdateSnapshots ? ['--test-update-snapshots'] : [];
 
-            const testFiles = fileArgs.length ? fileArgs : ["'src/**/*.test.ts'"];
+            const testFiles = quotedFileArgs.length ? quotedFileArgs : ["'src/**/*.test.ts'"];
 
             const testCommand = [
                 ...coverageArgs,
@@ -569,6 +568,41 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
         }
     },
 );
+
+/**
+ * Fails when a test file arg matches nothing, rather than letting the test runner fall back to its
+ * defaults or silently run no tests.
+ */
+async function assertTestFileArgsMatch({
+    fileArgs,
+    cwd,
+}: Readonly<{
+    fileArgs: ReadonlyArray<string>;
+    cwd: string;
+}>): Promise<void> {
+    const unmatchedArgs = (
+        await Promise.all(
+            fileArgs.map(async (fileArg) => {
+                /** An exclusion pattern is not supposed to match anything itself. */
+                if (fileArg.startsWith('!')) {
+                    return undefined;
+                }
+                const matches = existsSync(join(cwd, fileArg))
+                    ? [fileArg]
+                    : await glob(fileArg.replaceAll('\\', '/'), {
+                          cwd,
+                          nodir: true,
+                      });
+                return matches.length ? undefined : fileArg;
+            }),
+        )
+    ).filter(check.isTruthy);
+
+    if (unmatchedArgs.length) {
+        const quotedArgs = unmatchedArgs.map((arg) => `'${arg}'`).join(', ');
+        throw new VirmatorNoTraceError(`No test files match: ${quotedArgs}`);
+    }
+}
 
 /**
  * Find the single mono-repo sub-package that contains all of the given file paths. Returns
