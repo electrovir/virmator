@@ -379,11 +379,18 @@ export function wrapLines(input: string, limit: number, format: Formatter): stri
 
             // didn't wrap on a space, we need to shift a word down
             if (!replacementLine.endsWith(' ') && !wrappedPart.startsWith(' ')) {
-                /** This is an edge case for type guarding. */
-                /* node:coverage ignore next */
-                const lastWord = safeMatch(replacementLine, /(\s\S+$)/)[0] || '';
-                lines[index] = replacementLine.slice(0, -1 * lastWord.length).trimEnd();
-                wrappedPart = `${lastWord}${wrappedPart.trim()}`;
+                const lastWordMatch = safeMatch(replacementLine, /(\s\S+$)/)[0];
+                const keptPortion = lastWordMatch
+                    ? replacementLine.slice(0, -1 * lastWordMatch.length).trimEnd()
+                    : '';
+
+                if (lastWordMatch && keptPortion) {
+                    lines[index] = keptPortion;
+                    wrappedPart = `${lastWordMatch}${wrappedPart.trim()}`;
+                } else {
+                    // no whitespace shortens this line, so shifting a word down would loop forever
+                    lines[index] = replacementLine.trimEnd();
+                }
             }
 
             const currentIndent = getIndent(line, format);

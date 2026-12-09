@@ -374,4 +374,18 @@ describe(wrapLines.name, () => {
             '    hello\n    there',
         );
     });
+    it('hard-wraps a single token with no whitespace instead of looping forever', () => {
+        const unbrokenToken = 'a'.repeat(50);
+        assert.strictEquals(
+            wrapLines(unbrokenToken, 10, createFormatter(HelpMessageSyntax.Cli)),
+            'aaaaaaaaaa\naaaaaaaaaa\naaaaaaaaaa\naaaaaaaaaa\naaaaaaaaaa',
+        );
+    });
+    it('hard-wraps an indented unbroken token (like a markdown link) instead of looping forever', () => {
+        // the indent is the only whitespace, so the last-word regex matches the entire line
+        const indentedUnbrokenToken = `    ${'a'.repeat(50)}`;
+        const result = wrapLines(indentedUnbrokenToken, 10, createFormatter(HelpMessageSyntax.Cli));
+        assert.isTrue(result.length > 0);
+        assert.strictEquals(result.replaceAll(/\s/g, ''), 'a'.repeat(50));
+    });
 });
