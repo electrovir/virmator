@@ -32,6 +32,7 @@ describe(SnapshotStore.name, () => {
         /** `#` breaks a raw-path `import()` on every OS, just as drive letters do on Windows. */
         const tempDirPath = await mkdtemp(join(tmpdir(), 'snapshot-store #'));
         const testFilePath = join(tempDirPath, 'example.test.ts');
+        const snapshotStore = new SnapshotStore();
 
         try {
             await writeFile(
@@ -41,17 +42,14 @@ describe(SnapshotStore.name, () => {
                 }),
             );
 
-            const snapshotStore = new SnapshotStore();
-
             assert.strictEquals(
                 await snapshotStore.getSnapshot(testFilePath, {
                     name: 'existing snapshot',
                 }),
                 'saved value',
             );
-
-            snapshotStore.destroy();
         } finally {
+            snapshotStore.destroy();
             await rm(tempDirPath, {
                 recursive: true,
                 force: true,
