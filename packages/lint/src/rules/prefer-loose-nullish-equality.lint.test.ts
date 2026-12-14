@@ -12,6 +12,11 @@ const ruleTester = new RuleTester({
         parserOptions: {
             project: './tsconfig.json',
             tsconfigRootDir: typeAwareRepoDir,
+            /**
+             * Typescript-eslint switches to a single-run program when `CI=true`. That program reads
+             * the files on disk and ignores each test case's in-memory code.
+             */
+            disallowAutomaticSingleRunInference: true,
         },
     },
 });

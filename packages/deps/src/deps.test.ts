@@ -86,7 +86,8 @@ describe(extractConfigFlag.name, () => {
             ],
             [
                 {
-                    configPath: '/repo/packages/config/src/dep-cruiser.config.cts',
+                    /** Resolved with the platform's own separators, so a drive letter on Windows. */
+                    configPath: resolve('/repo', 'packages/config/src/dep-cruiser.config.cts'),
                     remainingArgs: [
                         'src',
                         '--verbose',
