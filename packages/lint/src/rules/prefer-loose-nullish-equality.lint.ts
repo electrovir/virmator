@@ -1,5 +1,6 @@
 import {type Rule} from 'eslint';
 import type {Node} from 'estree';
+import {getTypeAtNode} from '../util/type-at-node.js';
 
 const looseOperatorByStrictOperator = {
     '===': '==',
@@ -22,32 +23,31 @@ function getComparedNullishKind(node: Readonly<Node>): NullishKind | undefined {
  * Which nullish members the given node's type includes. `undefined` is returned when the type
  * cannot be determined at all, or when it is `any` or `unknown` (both of which could be either
  * nullish value at run time).
- *
- * ESLint types `sourceCode.parserServices` as `any`, so the TypeScript program behind the
- * typescript-eslint parser is necessarily reached without types here.
  */
 function getNullishMembers({
     node,
     parserServices,
 }: Readonly<{
     node: Readonly<Node>;
-    parserServices: any;
+    parserServices: unknown;
 }>) {
-    const program = parserServices?.program;
-    const tsNode = parserServices?.esTreeNodeToTSNodeMap?.get(node);
+    const typeAtNode = getTypeAtNode({
+        node,
+        parserServices,
+    });
 
-    if (!program || !tsNode) {
+    if (!typeAtNode) {
         return undefined;
     }
 
-    const checker = program.getTypeChecker();
-    const type = checker.getTypeAtLocation(tsNode);
     /**
      * `TypeFlags` values are compared through `typeToString` rather than the numeric enum because
      * TypeScript renumbers those flags between major versions.
      */
-    const typeNames: string[] = (type.isUnion() ? type.types : [type]).map((typePart: unknown) => {
-        return checker.typeToString(typePart);
+    const typeNames: string[] = (
+        typeAtNode.type.isUnion() ? typeAtNode.type.types : [typeAtNode.type]
+    ).map((typePart: unknown) => {
+        return typeAtNode.checker.typeToString(typePart);
     });
 
     if (typeNames.includes('any') || typeNames.includes('unknown')) {

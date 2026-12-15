@@ -1,5 +1,6 @@
 import {type AST, type Rule} from 'eslint';
 import type {Node} from 'estree';
+import {getTypeAtNode} from '../util/type-at-node.js';
 
 /**
  * Type names whose values can be falsy without being nullish or an empty string. `{}` and `Object`
@@ -33,28 +34,26 @@ function combineFalsyMembers(
 /**
  * Which non-nullish falsy values the type at the given node can hold. `undefined` is returned when
  * the type cannot be determined, or is `any` or `unknown`.
- *
- * ESLint types `sourceCode.parserServices` as `any`, so the TypeScript program behind the
- * typescript-eslint parser is necessarily reached without types here.
  */
 function getFalsyMembers({
     node,
     parserServices,
 }: Readonly<{
     node: Readonly<Node>;
-    parserServices: any;
+    parserServices: unknown;
 }>): FalsyMembers | undefined {
-    const program = parserServices?.program;
-    const tsNode = parserServices?.esTreeNodeToTSNodeMap?.get(node);
+    const typeAtNode = getTypeAtNode({
+        node,
+        parserServices,
+    });
 
-    if (!program || !tsNode) {
+    if (!typeAtNode) {
         return undefined;
     }
 
-    const checker = program.getTypeChecker();
-    const rawType = checker.getTypeAtLocation(tsNode);
+    const checker = typeAtNode.checker;
     /** Resolves generics to their constraint. An unconstrained generic becomes `unknown`. */
-    const type = checker.getBaseConstraintOfType(rawType) ?? rawType;
+    const type = checker.getBaseConstraintOfType(typeAtNode.type) ?? typeAtNode.type;
 
     /**
      * `TypeFlags` values are compared through `typeToString` and the `Type` methods rather than the
