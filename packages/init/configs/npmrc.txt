@@ -44,6 +44,7 @@ min-release-age-exclude[]=input-device-handler
 min-release-age-exclude[]=istanbul-smart-text-reporter
 min-release-age-exclude[]=lit-css-vars
 min-release-age-exclude[]=local-db-client
+min-release-age-exclude[]=manual-review
 min-release-age-exclude[]=markdown-code-example-inserter
 min-release-age-exclude[]=minutia
 min-release-age-exclude[]=mock-vir
