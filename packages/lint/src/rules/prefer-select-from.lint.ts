@@ -1,5 +1,6 @@
 import {type Rule, type Scope} from 'eslint';
 import type {ImportDeclaration} from 'estree';
+import {getTypeAtNode} from '../util/type-at-node.js';
 
 /**
  * Shapes of the typescript-eslint AST nodes this rule reads. `estree` does not describe TypeScript
@@ -94,7 +95,19 @@ const rule: Rule.RuleModule = {
 
                 const selectionEntries = toSelectionEntries(keysNode as unknown as TypeNode);
 
-                if (!selectionEntries) {
+                /**
+                 * `Pick` keeps a union's shared keys in one object type while `SelectFrom`
+                 * distributes over each member, so replacing it there changes the type: an object
+                 * built with a wide discriminant fits the `Pick` but none of the distributed
+                 * members.
+                 */
+                if (
+                    !selectionEntries ||
+                    getTypeAtNode({
+                        node: fullTypeNode,
+                        parserServices: sourceCode.parserServices,
+                    })?.type.isUnion()
+                ) {
                     return;
                 }
 

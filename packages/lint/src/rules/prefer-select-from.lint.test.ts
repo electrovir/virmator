@@ -1,5 +1,6 @@
 import {describe, it} from '@augment-vir/test';
 import {RuleTester} from 'eslint';
+import {join, resolve} from 'node:path';
 import tsEslint from 'typescript-eslint';
 import rule from './prefer-select-from.lint.js';
 
@@ -8,6 +9,20 @@ const ruleTester = new RuleTester({
         parser: tsEslint.parser,
     },
 });
+
+const typeAwareRepoDir = resolve(import.meta.dirname, '..', '..', 'test-files', 'type-aware-repo');
+
+const typeAwareRuleTester = new RuleTester({
+    languageOptions: {
+        parser: tsEslint.parser,
+        parserOptions: {
+            project: './tsconfig.json',
+            tsconfigRootDir: typeAwareRepoDir,
+        },
+    },
+});
+
+const typeAwareFilename = join(typeAwareRepoDir, 'src', 'file.ts');
 
 describe('prefer-select-from', () => {
     it('allows Pick that SelectFrom cannot express', () => {
@@ -68,6 +83,30 @@ describe('prefer-select-from', () => {
                     name: 'SelectFrom already imported',
                     code: "import {type SelectFrom} from '@augment-vir/common';\nexport type Picked = Pick<{a: string}, 'a'>;\nexport type Other = SelectFrom<{a: string}, {a: true}>;",
                     output: "import {type SelectFrom} from '@augment-vir/common';\nexport type Picked = SelectFrom<{a: string}, {a: true}>;\nexport type Other = SelectFrom<{a: string}, {a: true}>;",
+                    errors: [
+                        {
+                            messageId: 'preferSelectFrom',
+                        },
+                    ],
+                },
+            ],
+        });
+    });
+    it('replaces Pick only for non-union types when type information is available', () => {
+        typeAwareRuleTester.run('typed', rule, {
+            valid: [
+                {
+                    name: 'union',
+                    filename: typeAwareFilename,
+                    code: "type Thing = {kind: 'a'; a: string} | {kind: 'b'; b: number};\nexport type Picked = Pick<Thing, 'kind'>;",
+                },
+            ],
+            invalid: [
+                {
+                    name: 'non-union',
+                    filename: typeAwareFilename,
+                    code: "import {type SelectFrom} from '@augment-vir/common';\ntype Thing = {kind: 'a'; a: string};\nexport type Picked = Pick<Thing, 'kind'>;\nexport type Other = SelectFrom<Thing, {kind: true}>;",
+                    output: "import {type SelectFrom} from '@augment-vir/common';\ntype Thing = {kind: 'a'; a: string};\nexport type Picked = SelectFrom<Thing, {kind: true}>;\nexport type Other = SelectFrom<Thing, {kind: true}>;",
                     errors: [
                         {
                             messageId: 'preferSelectFrom',
