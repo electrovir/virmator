@@ -1,30 +1,33 @@
 import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
+import {join} from 'node:path';
 import {normalizeTypedocPaths} from './typedoc-paths.js';
 
+/** Like a mono-repo package, run from the root. Native separators, so Windows CI tests them too. */
+const packageDir = join(process.cwd(), 'packages', 'a');
+
 describe(normalizeTypedocPaths.name, () => {
-    it('converts absolute Windows paths to forward slashes', () => {
+    it('makes absolute paths cwd-relative with forward slashes', () => {
         /** Matches theme-vir's config, which builds its entry point with `path.resolve`. */
         assert.deepEquals(
             normalizeTypedocPaths({
                 config: {
                     entryPoints: [
-                        String.raw`D:\a\theme-vir\theme-vir\packages\theme-vir\src\index.ts`,
+                        join(packageDir, 'src', 'index.ts'),
                     ],
-                    out: String.raw`D:\a\theme-vir\theme-vir\packages\theme-vir\dist-docs`,
+                    out: join(packageDir, 'dist-docs'),
                 },
-                packageDir: String.raw`D:\a\theme-vir\theme-vir\packages\theme-vir`,
-                isWindows: true,
+                packageDir,
             }),
             {
                 entryPoints: [
-                    'D:/a/theme-vir/theme-vir/packages/theme-vir/src/index.ts',
+                    'packages/a/src/index.ts',
                 ],
-                out: 'D:/a/theme-vir/theme-vir/packages/theme-vir/dist-docs',
+                out: 'packages/a/dist-docs',
             },
         );
     });
-    it('resolves relative Windows paths against the package rather than the cwd', () => {
+    it('resolves relative paths against the package rather than the cwd', () => {
         /**
          * Matches auth-vir's config: `node:path/posix` `dirname` of a Windows path collapses to
          * `.`, so its paths come out relative.
@@ -38,57 +41,27 @@ describe(normalizeTypedocPaths.name, () => {
                     ],
                     out: 'dist-docs',
                 },
-                packageDir: String.raw`D:\a\auth-vir\auth-vir\packages\auth-vir`,
-                isWindows: true,
+                packageDir,
             }),
             {
                 entryPoints: [
-                    'D:/a/auth-vir/auth-vir/packages/auth-vir/src/index.ts',
-                    '!D:/a/auth-vir/auth-vir/packages/auth-vir/src/**/*.test.ts',
+                    'packages/a/src/index.ts',
+                    '!packages/a/src/**/*.test.ts',
                 ],
-                out: 'D:/a/auth-vir/auth-vir/packages/auth-vir/dist-docs',
+                out: 'packages/a/dist-docs',
             },
         );
     });
-    it('resolves relative POSIX paths and keeps backslash escapes', () => {
+    it('uses . for the cwd itself', () => {
         assert.deepEquals(
             normalizeTypedocPaths({
                 config: {
-                    entryPoints: [
-                        'src/index.ts',
-                        String.raw`/repo/packages/a/src/\[id\].ts`,
-                    ],
-                    out: 'dist-docs',
+                    out: '..',
                 },
-                packageDir: '/repo/packages/a',
-                isWindows: false,
+                packageDir: join(process.cwd(), 'a'),
             }),
             {
-                entryPoints: [
-                    '/repo/packages/a/src/index.ts',
-                    String.raw`/repo/packages/a/src/\[id\].ts`,
-                ],
-                out: '/repo/packages/a/dist-docs',
-            },
-        );
-    });
-    it('glob-escapes the package dir in entry points but not in out', () => {
-        assert.deepEquals(
-            normalizeTypedocPaths({
-                config: {
-                    entryPoints: [
-                        'src/index.ts',
-                    ],
-                    out: 'dist-docs',
-                },
-                packageDir: '/code/app[old]',
-                isWindows: false,
-            }),
-            {
-                entryPoints: [
-                    String.raw`/code/app\[old\]/src/index.ts`,
-                ],
-                out: '/code/app[old]/dist-docs',
+                out: '.',
             },
         );
     });
@@ -98,7 +71,7 @@ describe(normalizeTypedocPaths.name, () => {
                 config: {
                     cleanOutputDir: true,
                 },
-                packageDir: '/repo/packages/a',
+                packageDir,
             }),
             {
                 cleanOutputDir: true,

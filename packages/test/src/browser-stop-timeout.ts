@@ -1,9 +1,13 @@
+import {convertDuration, type AnyDuration} from '@date-vir/duration';
+
 /**
  * How long web-test-runner waits for a browser to close before giving up on it.
  *
  * @category Internal
  */
-export const defaultBrowserStopTimeoutMs = 60_000;
+export const defaultBrowserStopTimeout: Readonly<AnyDuration> = {
+    minutes: 1,
+};
 
 /**
  * The parts of a web-test-runner browser launcher that {@link withBrowserStopTimeout} uses.
@@ -28,13 +32,7 @@ export type StoppableLauncher = {
  */
 export function withBrowserStopTimeout<const Launcher extends StoppableLauncher>(
     launcher: Launcher,
-    {
-        timeoutMs = defaultBrowserStopTimeoutMs,
-        warn = console.warn,
-    }: Readonly<{
-        timeoutMs?: number | undefined;
-        warn?: ((message: string) => void) | undefined;
-    }> = {},
+    timeout: Readonly<AnyDuration> = defaultBrowserStopTimeout,
 ): Launcher {
     const stop = launcher.stop?.bind(launcher);
 
@@ -42,11 +40,15 @@ export function withBrowserStopTimeout<const Launcher extends StoppableLauncher>
         return launcher;
     }
 
+    const timeoutMs = convertDuration(timeout, {
+        milliseconds: true,
+    }).milliseconds;
+
     launcher.stop = async () => {
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
         const timedOut = new Promise<void>((resolve) => {
             timeoutId = setTimeout(() => {
-                warn(
+                console.warn(
                     `${launcher.name} did not close within ${timeoutMs / 1000}s; no longer waiting for it (Playwright kills it on exit).`,
                 );
                 resolve();
