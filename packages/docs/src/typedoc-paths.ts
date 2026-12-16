@@ -1,4 +1,4 @@
-import {isOperatingSystem, OperatingSystem, toPosixPath} from '@augment-vir/node';
+import {toPosixPath} from '@augment-vir/node';
 import {relative, resolve} from 'node:path';
 import type * as Typedoc from 'typedoc';
 
@@ -58,11 +58,5 @@ function normalizeTypedocPath({
     const cwdRelativePath =
         relative(process.cwd(), resolve(packageDir, path.slice(negation.length))) || '.';
 
-    /** On POSIX a backslash is a real glob escape, so only convert separators on Windows. */
-    /* node:coverage ignore next 3 */
-    const posixPath = isOperatingSystem(OperatingSystem.Windows)
-        ? toPosixPath(cwdRelativePath)
-        : cwdRelativePath;
-
-    return negation + posixPath;
+    return negation + toPosixPath(cwdRelativePath);
 }
