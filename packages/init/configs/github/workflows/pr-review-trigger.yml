@@ -1,16 +1,33 @@
-# Fork pull requests get a read-only token on `pull_request_review`, so this only signals pr-review-status,
-# which re-runs its review check from a `workflow_run` trigger instead.
+# Runs with no token permissions and never checks out code: it only signals pr-review-status,
+# which runs the review checks from the default branch on a `workflow_run` trigger.
+# For fork pull requests this file runs as the fork wrote it, so pr-review-status trusts nothing from it but the run's own head fields.
 name: pr-review-trigger
 'on':
+    pull_request:
+        types:
+            - opened
+            - reopened
+            - assigned
+            - unassigned
+            - labeled
+            - edited
+            - synchronize
+            - ready_for_review
+            - review_requested
+            - review_request_removed
     pull_request_review:
         types:
             - submitted
             - dismissed
 permissions: {}
 jobs:
-    review-changed:
-        name: Review Changed
+    pull-request-changed:
+        name: Pull Request Changed
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-            - run: echo "Review ${{ github.event.action }} on pull request ${{ github.event.pull_request.number }}."
+            - env:
+                  ACTION: ${{ github.event.action }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: echo "${EVENT_NAME} ${ACTION} on pull request ${PR_NUMBER}."
