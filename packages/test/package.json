@@ -31,14 +31,15 @@
         "compile": "virmator compile",
         "test": "runstorm --names node,web \"npm run test:node\" \"npm run test:web\"",
         "test:coverage": "npm test",
-        "test:node": "virmator test node src/test.test.ts src/web-snapshot-plugin/snapshot-store.test.ts",
-        "test:update": "virmator test node update src/test.test.ts src/web-snapshot-plugin/snapshot-store.test.ts",
+        "test:node": "virmator test node src/test.test.ts src/test-file-args.test.ts src/browser-stop-timeout.test.ts src/web-snapshot-plugin/snapshot-store.test.ts",
+        "test:update": "virmator test node update src/test.test.ts src/test-file-args.test.ts src/browser-stop-timeout.test.ts src/web-snapshot-plugin/snapshot-store.test.ts",
         "test:web": "npm run compile && virmator test web src/web-snapshot-plugin/web-snapshot-plugin.test.ts src/web-screenshot-plugin/web-screenshot-plugin.test.ts"
     },
     "dependencies": {
         "@augment-vir/assert": "^32.8.1",
         "@augment-vir/common": "^32.8.1",
         "@augment-vir/node": "^32.8.1",
+        "@date-vir/duration": "^9.4.1",
         "@virmator/core": "^14.42.1",
         "@web/dev-server-core": "^1.0.5",
         "@web/test-runner-core": "^1.0.3",

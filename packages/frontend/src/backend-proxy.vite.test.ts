@@ -71,7 +71,13 @@ async function withProxy(
             `export default {backendProxyOrigins: ${JSON.stringify(configOrigins)}};`,
         );
 
-        backend.listen(0, 'localhost');
+        /**
+         * No host, so the backend accepts both IPv4 and IPv6. The proxy targets `localhost`, and
+         * Node tries each address it resolves to with a 250ms limit per attempt. Bound to only one
+         * family, a slow attempt on a loaded CI runner falls through to the other family, gets
+         * refused, and the proxy answers 502.
+         */
+        backend.listen(0);
         await once(backend, 'listening');
         const backendAddress = backend.address();
         if (!backendAddress || check.isString(backendAddress)) {

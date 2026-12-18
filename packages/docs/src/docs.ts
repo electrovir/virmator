@@ -13,6 +13,7 @@ import {basename, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createCommandLogPrefix, type ColorKey} from 'runstorm';
 import type * as Typedoc from 'typedoc';
+import {normalizeTypedocPaths} from './typedoc-paths.js';
 
 /**
  * A virmator plugin for checking and generating documentation.
@@ -243,7 +244,10 @@ export async function runTypedoc({
 
     const combinedConfig = {
         tsconfig: join(packageDir, 'tsconfig.json'),
-        ...config,
+        ...normalizeTypedocPaths({
+            config,
+            packageDir,
+        }),
         ...(checkOnly
             ? {
                   emit: typedoc.Configuration.EmitStrategy.none,
