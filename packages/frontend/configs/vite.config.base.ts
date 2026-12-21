@@ -10,10 +10,16 @@ import {readFile} from 'node:fs/promises';
 import {basename, dirname, join, relative} from 'node:path';
 import {type UserConfig, type UserConfigExport} from 'vite';
 
-export const basePlugins = [
-    alwaysReloadPlugin(),
-    healDepsCachePlugin(),
-] as const;
+function createBasePlugins(enableAutomaticViteSubdomain?: boolean) {
+    return [
+        alwaysReloadPlugin({
+            enableAutomaticViteSubdomain,
+        }),
+        healDepsCachePlugin(),
+    ] as const;
+}
+
+export const basePlugins = createBasePlugins();
 
 const httpsOptions = process.env.HTTPS_CERT_PATH
     ? {
@@ -52,6 +58,8 @@ export type BaseConfigOptions = {
     packageDirPath?: string;
     /** Disables printing of server directory paths. */
     disableStartupLogs?: boolean;
+    /** Show the vite subdomain generated from a wildcard certificate in startup and reload logs. */
+    enableAutomaticViteSubdomain?: boolean | undefined;
     /**
      * Proxies dev server requests under a path to a local backend, only for pages loaded from the
      * dev server's own addresses or from the `backendProxyOrigins` in the local frontend config:
@@ -88,6 +96,7 @@ const externalDeps: string[] = [
 export function createBaseConfig({
     forGitHubPages,
     packageDirPath,
+    enableAutomaticViteSubdomain,
     backendProxy,
 }: BaseConfigOptions): {
     baseConfig: UserConfig;
@@ -125,7 +134,7 @@ export function createBaseConfig({
             publicDir: staticDir,
             root: srcDir,
             plugins: [
-                ...basePlugins,
+                ...(enableAutomaticViteSubdomain ? createBasePlugins(true) : basePlugins),
                 ...(backendProxy
                     ? [
                           backendProxyPlugin({
