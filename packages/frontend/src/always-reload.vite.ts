@@ -1,5 +1,13 @@
 import {check} from '@augment-vir/assert';
-import {ensureArray, logColors, type PartialWithUndefined, wrapInTry} from '@augment-vir/common';
+import {
+    Debounce,
+    DebounceStyle,
+    ensureArray,
+    extractExtension,
+    logColors,
+    type PartialWithUndefined,
+    wrapInTry,
+} from '@augment-vir/common';
 import {X509Certificate} from 'node:crypto';
 import {existsSync, lstatSync, readlinkSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
@@ -7,7 +15,7 @@ import {type ServerOptions} from 'node:https';
 import {relative} from 'node:path';
 import {stripVTControlCharacters} from 'node:util';
 import {parseUrl} from 'url-vir';
-import {type PluginOption} from 'vite';
+import {type HotPayload, type PluginOption} from 'vite';
 
 /**
  * Include actual paths and symlinked target paths if they exist.
@@ -85,7 +93,28 @@ export function alwaysReloadPlugin({
             return [];
         },
         async configureServer(server) {
-            let callingAlready = false;
+            /**
+             * Vite still sends an HTML reload with an empty module list. Keep other client
+             * messages, including plugin errors, and let the watcher reload through server.ws.
+             */
+            const clientHot = server.environments.client.hot;
+            server.environments.client.hot = {
+                ...clientHot,
+                send(payload: HotPayload | string, data?: unknown) {
+                    if (check.isString(payload)) {
+                        return clientHot.send(payload, data);
+                    } else if (
+                        payload.type === 'full-reload' &&
+                        !payload.triggeredBy &&
+                        (server.config.server.middlewareMode
+                            ? payload.path === '*'
+                            : extractExtension(payload.path || '').extension === '.html')
+                    ) {
+                        return;
+                    }
+                    clientHot.send(payload);
+                },
+            };
 
             /**
              * Vite substitutes "vite" for wildcard DNS labels. Keep resolvedUrls intact because the
@@ -141,10 +170,17 @@ export function alwaysReloadPlugin({
                 }
             };
 
+            const reloadDebounce = new Debounce(DebounceStyle.FirstThenLatest, {
+                seconds: 1,
+            });
+
             function reloadCallback(path: string) {
-                // prevent duplicate calls cause the watcher is very eager to call callbacks multiple times in a row
-                if (!callingAlready) {
-                    callingAlready = true;
+                reloadDebounce.execute(() => {
+                    /** Vite closes or replaces the watcher on shutdown or restart. */
+                    if (!server.watcher.listeners('change').includes(reloadCallback)) {
+                        return;
+                    }
+
                     server.ws.send({
                         type: 'full-reload',
                         path: '*',
@@ -165,14 +201,7 @@ export function alwaysReloadPlugin({
                             timestamp: true,
                         },
                     );
-                    /**
-                     * Debounce reloads calls so that they don't get spammed. If you're actually
-                     * intentionally saving faster than this, then what the heck are you doing?
-                     */
-                    setTimeout(() => {
-                        callingAlready = false;
-                    }, 100);
-                }
+                });
             }
 
             server.watcher.add(server.config.root);
@@ -189,11 +218,9 @@ export function alwaysReloadPlugin({
                 server.watcher.add(server.config.publicDir);
             }
 
-            if (!server.watcher.listeners('change').includes(reloadCallback)) {
-                server.watcher.on('change', reloadCallback);
-                server.watcher.on('add', reloadCallback);
-                server.watcher.on('unlink', reloadCallback);
-            }
+            server.watcher.on('change', reloadCallback);
+            server.watcher.on('add', reloadCallback);
+            server.watcher.on('unlink', reloadCallback);
         },
     };
 }
