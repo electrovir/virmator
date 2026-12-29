@@ -1,6 +1,6 @@
 {
     "name": "@virmator/docs",
-    "version": "14.43.0",
+    "version": "14.43.1",
     "description": "Default TS docs plugin for virmator.",
     "keywords": [
         "virmator",
@@ -33,16 +33,16 @@
         "test:update": "npm test update"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.8.1",
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
-        "@virmator/core": "^14.43.0",
+        "@augment-vir/assert": "^32.10.0",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
+        "@virmator/core": "^14.43.1",
         "mri": "^1.2.0",
         "runstorm": "^1.1.1"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.8.1",
-        "@types/node": "^26.6.11",
+        "@augment-vir/test": "^32.10.0",
+        "@types/node": "^26.6.12",
         "c8": "^12.0.0",
         "esbuild": "^0.28.2",
         "istanbul-smart-text-reporter": "^1.1.5",

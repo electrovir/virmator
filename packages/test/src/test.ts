@@ -208,10 +208,10 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
                                 type: NpmDepType.Dev,
                             },
                             /**
-                             * Loading the web-test-runner config pulls in `@augment-vir/node`,
-                             * which imports named exports from `typescript` that only exist in v6
-                             * and below. Without this pin, npm satisfies that transitive `*` peer
-                             * with the latest major and the config fails to load.
+                             * Loading the web-test-runner config pulls in `@augment-vir/node`, which
+                             * imports named exports from `typescript` that only exist in v6 and below.
+                             * Without this pin, npm satisfies that transitive `*` peer with the latest
+                             * major and the config fails to load.
                              */
                             typescript: {
                                 env: {
@@ -358,8 +358,8 @@ export const virmatorTestPlugin = defineVirmatorPlugin(
         const fileArgs = rawFileArgs.map((arg) => {
             const monoRepoRelativePath = join(monoRepoRootPath, arg);
             /**
-             * Handle give test file paths that are relative to the mono repo rather than the
-             * current package.
+             * Handle give test file paths that are relative to the mono repo rather than the current
+             * package.
              */
             if (existsSync(monoRepoRelativePath)) {
                 return relative(cwdPackagePath, monoRepoRelativePath);

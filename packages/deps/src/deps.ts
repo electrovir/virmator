@@ -289,9 +289,8 @@ export const virmatorDepsPlugin = defineVirmatorPlugin(
                                     [PackageType.TopPackage]: true,
                                 },
                                 /**
-                                 * Only required when no dep filter argument is passed (the
-                                 * arg-based path bypasses ncu entirely). Copied on demand in the
-                                 * no-arg branch.
+                                 * Only required when no dep filter argument is passed (the arg-based
+                                 * path bypasses ncu entirely). Copied on demand in the no-arg branch.
                                  */
                                 required: false,
                                 configFlags: ['--config'],

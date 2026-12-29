@@ -1,6 +1,6 @@
 {
     "name": "@virmator/spellcheck",
-    "version": "14.43.0",
+    "version": "14.43.1",
     "description": "Default spellcheck plugin for virmator",
     "keywords": [
         "virmator",
@@ -32,20 +32,20 @@
         "test:update": "npm test update"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.8.1",
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
-        "@virmator/core": "^14.43.0",
+        "@augment-vir/assert": "^32.10.0",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
+        "@virmator/core": "^14.43.1",
         "mri": "^1.2.0"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.8.1",
-        "@types/node": "^26.6.11",
-        "@virmator/plugin-testing": "^14.43.0",
+        "@augment-vir/test": "^32.10.0",
+        "@types/node": "^26.6.12",
+        "@virmator/plugin-testing": "^14.43.1",
         "c8": "^12.0.0",
         "cspell": "^10.7.0",
         "istanbul-smart-text-reporter": "^1.1.5",
-        "tsx": "^4.23.15"
+        "tsx": "^4.23.16"
     },
     "engines": {
         "node": ">=22"

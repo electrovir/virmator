@@ -191,10 +191,7 @@ export const virmatorDocsPlugin = defineVirmatorPlugin(
             });
         }
 
-        /**
-         * Node is incorrectly reporting coverage missing from the following lines. They are all
-         * called.
-         */
+        /** Node is incorrectly reporting coverage missing from the following lines. They are all called. */
         /* node:coverage ignore next 12 */
         if (packageType === PackageType.MonoRoot) {
             await runPerPackage(async ({color, packageCwd, packageName}) => {

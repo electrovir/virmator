@@ -12,8 +12,8 @@ describe(parseTsConfig.name, () => {
             join(
                 tsConfigsPath,
                 /**
-                 * Start in a nested dir to prove that {@link parseTsConfig} can find a parent
-                 * tsconfig file.
+                 * Start in a nested dir to prove that {@link parseTsConfig} can find a parent tsconfig
+                 * file.
                  */
                 'nested',
             ),

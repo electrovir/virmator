@@ -174,10 +174,10 @@ const rule: Rule.RuleModule = {
                                   context.sourceCode.getTokenBefore(statement);
                               const statementRange = statement.range;
                               /**
-                               * Bail out (report without fixing) when required tokens are missing,
-                               * or when a comment sits between the previous token and the
-                               * assignment: such a comment falls inside the removal range and would
-                               * be silently deleted (e.g. `super(); // keep`).
+                               * Bail out (report without fixing) when required tokens are missing, or
+                               * when a comment sits between the previous token and the assignment: such a
+                               * comment falls inside the removal range and would be silently deleted
+                               * (e.g. `super(); // keep`).
                                */
                               if (
                                   !openBrace ||

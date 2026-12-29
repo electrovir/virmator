@@ -66,8 +66,8 @@ function handleWrite(
         .filter((line) => !/^(\[[^\]]+\] *)?npm notice /.test(line))
         .join('\n')
         /**
-         * Windows paths show up with single, escaped (`D:\\\\a`), or forward slashes, so normalize
-         * them all before stripping the repo dir. `toPosixPath` does the same to the final logs.
+         * Windows paths show up with single, escaped (`D:\\\\a`), or forward slashes, so normalize them
+         * all before stripping the repo dir. `toPosixPath` does the same to the final logs.
          */
         .replaceAll(/\\+/g, '/')
         .replaceAll(

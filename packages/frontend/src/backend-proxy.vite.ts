@@ -178,8 +178,8 @@ export function backendProxyPlugin({
     BackendProxyOptions & {
         isHttps?: boolean | undefined;
         /**
-         * The git repo root. The local frontend config is read from its `.not-committed` folder,
-         * and a relative `localConfigPath` resolves from it.
+         * The git repo root. The local frontend config is read from its `.not-committed` folder, and a
+         * relative `localConfigPath` resolves from it.
          */
         repoRootPath: string;
     }

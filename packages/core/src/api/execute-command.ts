@@ -7,6 +7,7 @@ import {
     log as logImport,
     LogOutputType,
     mapObjectValues,
+    shellQuote,
     wrapInTry,
     type Logger,
     type PackageJson,
@@ -358,7 +359,9 @@ export async function executeVirmatorCommand({
         },
         async runShellCommand(command, options, extraOptions) {
             const prefix = extraOptions?.logPrefix ? `${extraOptions.logPrefix} ` : '';
-            log.faint(`${prefix}> ${command}`);
+            log.faint(
+                `${prefix}> ${check.isString(command) ? command : command.map(shellQuote).join(' ')}`,
+            );
             const outputExtraOptions = extraOptions?.prefixCommandOnly
                 ? {
                       ...extraOptions,

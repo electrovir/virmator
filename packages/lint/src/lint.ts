@@ -175,8 +175,8 @@ export const virmatorLintPlugin = defineVirmatorPlugin(
                         },
                     },
                     /**
-                     * Don't list `@typescript-eslint/eslint-plugin` here: `typescript-eslint` pins
-                     * its exact version, so upgrading both at once can fail npm's peer dependency
+                     * Don't list `@typescript-eslint/eslint-plugin` here: `typescript-eslint` pins its
+                     * exact version, so upgrading both at once can fail npm's peer dependency
                      * resolution.
                      */
                     'typescript-eslint': {
@@ -220,9 +220,9 @@ export const virmatorLintPlugin = defineVirmatorPlugin(
                 const relativePackagePath = relative(monoRepoRootPath, packageCwd);
 
                 /**
-                 * ESLint resolves ignore patterns relative to the config file's directory (the
-                 * monorepo root). We must `cd` back to the root so that file paths match those
-                 * patterns correctly; `runPerPackage` sets CWD to the package directory.
+                 * ESLint resolves ignore patterns relative to the config file's directory (the monorepo
+                 * root). We must `cd` back to the root so that file paths match those patterns
+                 * correctly; `runPerPackage` sets CWD to the package directory.
                  */
                 const eslintCommand = [
                     'npx',

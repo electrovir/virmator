@@ -1,6 +1,6 @@
 {
     "name": "@virmator/init",
-    "version": "14.43.0",
+    "version": "14.43.1",
     "description": "Default init plugin for virmator.",
     "keywords": [
         "virmator",
@@ -31,20 +31,20 @@
         "test:update": "npm test"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.8.1",
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
-        "@virmator/core": "^14.43.0",
-        "simple-git": "^4.1.0"
+        "@augment-vir/assert": "^32.10.0",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
+        "@virmator/core": "^14.43.1",
+        "simple-git": "^4.3.0"
     },
     "devDependencies": {
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "element-vir": "^27.0.2",
         "mono-vir": "^2.5.1",
-        "node-modules-link": "^0.2.0",
-        "pull-request-vir": "^1.8.5",
+        "node-modules-link": "^0.3.0",
+        "pull-request-vir": "^2.0.0",
         "runstorm": "^1.1.1",
-        "tsx": "^4.23.15"
+        "tsx": "^4.23.16"
     },
     "engines": {
         "node": ">=22"

@@ -1,6 +1,6 @@
 {
     "name": "@virmator/test",
-    "version": "14.43.0",
+    "version": "14.43.1",
     "description": "Default test plugin for virmator.",
     "keywords": [
         "virmator",
@@ -36,14 +36,14 @@
         "test:web": "npm run compile && virmator test web src/web-snapshot-plugin/web-snapshot-plugin.test.ts src/web-screenshot-plugin/web-screenshot-plugin.test.ts"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.8.1",
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
+        "@augment-vir/assert": "^32.10.0",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
         "@date-vir/duration": "^9.4.1",
-        "@virmator/core": "^14.43.0",
+        "@virmator/core": "^14.43.1",
         "@web/dev-server-core": "^1.0.5",
         "@web/test-runner-core": "^1.0.3",
-        "glob": "^15.0.0",
+        "glob": "^15.0.10",
         "mri": "^1.2.0",
         "object-shape-tester": "^6.15.3",
         "pixelmatch": "^8.0.0",
@@ -52,19 +52,19 @@
         "typed-event-target": "^4.3.4"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.8.1",
+        "@augment-vir/test": "^32.10.0",
         "@open-wc/testing": "^5.0.0",
         "@types/mocha": "^10.0.10",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
-        "@web/test-runner-commands": "^1.1.0",
+        "@web/test-runner-commands": "^1.1.1",
         "@web/test-runner-playwright": "^1.0.2",
         "c8": "^12.0.0",
         "element-vir": "^27.0.2",
         "istanbul-smart-text-reporter": "^1.1.5",
         "runstorm": "^1.1.1",
-        "tsx": "^4.23.15",
+        "tsx": "^4.23.16",
         "typescript": "^6.0.3"
     },
     "peerDependencies": {

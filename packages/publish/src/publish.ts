@@ -8,11 +8,11 @@ import {
     wrapInTry,
 } from '@augment-vir/common';
 import {
-    askQuestionUntilConditionMet,
     readPackageJson,
     runShellCommand as runHiddenShellCommand,
     runShellCommand,
 } from '@augment-vir/node';
+import {input} from '@inquirer/prompts';
 import {
     defineVirmatorPlugin,
     type MonoRepoPackage,
@@ -172,18 +172,20 @@ export const virmatorPublishPlugin = defineVirmatorPlugin(
             const nextVersion =
                 autoNextVersion && !(await isVersionPublished(autoNextVersion, allPackageJsonFiles))
                     ? autoNextVersion
-                    : await askQuestionUntilConditionMet({
-                          async verifyResponseCallback(response): Promise<boolean> {
+                    : await input({
+                          message:
+                              'Failed to automatically determine next publish version. Please enter one:',
+                          async validate(response) {
                               const version = semver.coerce(response)?.raw;
-                              if (!version) {
-                                  return false;
+                              if (
+                                  !version ||
+                                  (await isVersionPublished(version, allPackageJsonFiles))
+                              ) {
+                                  return 'Invalid semver version.';
                               }
 
-                              return !(await isVersionPublished(version, allPackageJsonFiles));
+                              return true;
                           },
-                          invalidInputMessage: 'Invalid semver version.',
-                          questionToAsk:
-                              'Failed to automatically determine next publish version. Please enter one:',
                       });
 
             log.info(`Publishing version ${nextVersion}...`);

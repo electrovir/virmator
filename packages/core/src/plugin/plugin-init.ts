@@ -62,11 +62,10 @@ export type IndividualPluginCommand = {
  */
 export type VirmatorPluginCliCommands = Readonly<{
     /**
-     * The `CliCommand` defines the argument passed to `virmator` to execute this plugin. This name
-     * must be unique across all plugins used by a given `virmator` instance.
+     * The `CliCommand` defines the argument passed to `virmator` to execute this plugin. This name must
+     * be unique across all plugins used by a given `virmator` instance.
      *
-     * Example: A plugin with the `cliCommand` of `'stuff'` will be executed when the following is
-     * ran:
+     * Example: A plugin with the `cliCommand` of `'stuff'` will be executed when the following is ran:
      *
      * ```sh
      * virmator stuff

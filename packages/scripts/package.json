@@ -1,6 +1,6 @@
 {
     "name": "@virmator/scripts",
-    "version": "14.43.0",
+    "version": "14.43.1",
     "private": true,
     "description": "Internal virmator scripts.",
     "keywords": [
@@ -28,15 +28,15 @@
         "test:update": "npm start"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.8.1",
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
+        "@augment-vir/assert": "^32.10.0",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
         "mri": "^1.2.0",
-        "tsx": "^4.23.15",
-        "virmator": "^14.43.0"
+        "tsx": "^4.23.16",
+        "virmator": "^14.43.1"
     },
     "devDependencies": {
-        "@types/node": "^26.6.11"
+        "@types/node": "^26.6.12"
     },
     "engines": {
         "node": ">=22"

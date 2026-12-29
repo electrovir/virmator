@@ -177,8 +177,8 @@ export async function runArgBasedUpgrade({
                     const flag = installFlagsByDepKey[dependencyKey];
 
                     /**
-                     * Defensive guard: `buildUpgradeMatches` already drops entries whose dep key
-                     * maps to an undefined flag, so this branch is unreachable in practice.
+                     * Defensive guard: `buildUpgradeMatches` already drops entries whose dep key maps to an
+                     * undefined flag, so this branch is unreachable in practice.
                      */
                     /* node:coverage ignore next 3 */
                     if (flag == undefined) {
