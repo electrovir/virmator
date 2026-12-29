@@ -18,7 +18,6 @@ A default plugin for [virmator](https://www.npmjs.com/package/virmator).
         -   [@eslint/js](https://npmjs.com/package/@eslint/js)
         -   [@stylistic/eslint-plugin](https://npmjs.com/package/@stylistic/eslint-plugin)
         -   [@stylistic/eslint-plugin-ts](https://npmjs.com/package/@stylistic/eslint-plugin-ts)
-        -   [@typescript-eslint/eslint-plugin](https://npmjs.com/package/@typescript-eslint/eslint-plugin)
         -   [eslint-config-prettier](https://npmjs.com/package/eslint-config-prettier)
         -   [eslint-plugin-jsdoc](https://npmjs.com/package/eslint-plugin-jsdoc)
         -   [eslint-plugin-playwright](https://npmjs.com/package/eslint-plugin-playwright)

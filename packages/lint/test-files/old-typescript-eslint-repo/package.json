@@ -1,0 +1,6 @@
+{
+    "type": "module",
+    "devDependencies": {
+        "typescript-eslint": "8.72.1"
+    }
+}
