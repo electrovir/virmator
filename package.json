@@ -33,7 +33,6 @@
         "@eslint/js": "10.0.1",
         "@stylistic/eslint-plugin": "^6.0.1",
         "@stylistic/eslint-plugin-ts": "^4.4.1",
-        "@typescript-eslint/eslint-plugin": "^8.74.0",
         "cspell": "^10.7.0",
         "dependency-cruiser": "^18.9.0",
         "esbuild": "^0.28.2",

@@ -119,17 +119,6 @@ export const virmatorLintPlugin = defineVirmatorPlugin(
                             [PackageType.MonoRoot]: true,
                         },
                     },
-                    '@typescript-eslint/eslint-plugin': {
-                        type: NpmDepType.Dev,
-                        env: {
-                            [RuntimeEnv.Node]: true,
-                            [RuntimeEnv.Web]: true,
-                        },
-                        packageType: {
-                            [PackageType.TopPackage]: true,
-                            [PackageType.MonoRoot]: true,
-                        },
-                    },
                     'eslint-config-prettier': {
                         type: NpmDepType.Dev,
                         env: {
@@ -185,6 +174,11 @@ export const virmatorLintPlugin = defineVirmatorPlugin(
                             [PackageType.MonoRoot]: true,
                         },
                     },
+                    /**
+                     * Don't list `@typescript-eslint/eslint-plugin` here: `typescript-eslint` pins
+                     * its exact version, so upgrading both at once can fail npm's peer dependency
+                     * resolution.
+                     */
                     'typescript-eslint': {
                         type: NpmDepType.Dev,
                         env: {

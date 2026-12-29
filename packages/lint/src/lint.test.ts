@@ -96,4 +96,17 @@ describe(virmatorLintPlugin.name, () => {
             cwd: dir,
         });
     });
+
+    it('upgrades an older typescript-eslint', async (context) => {
+        const dir = join(testFilesDir, 'old-typescript-eslint-repo');
+        await runShellCommand('npm i', {
+            cwd: dir,
+            rejectOnError: true,
+        });
+        await testVirmatorLintPlugin({
+            shouldPass: true,
+            context,
+            cwd: dir,
+        });
+    });
 });
