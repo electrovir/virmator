@@ -1,6 +1,6 @@
 {
     "name": "@virmator/scripts",
-    "version": "14.43.1",
+    "version": "14.44.0",
     "private": true,
     "description": "Internal virmator scripts.",
     "keywords": [
@@ -33,7 +33,7 @@
         "@augment-vir/node": "^32.10.0",
         "mri": "^1.2.0",
         "tsx": "^4.23.16",
-        "virmator": "^14.43.1"
+        "virmator": "^14.44.0"
     },
     "devDependencies": {
         "@types/node": "^26.6.12"

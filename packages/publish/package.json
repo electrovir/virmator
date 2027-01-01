@@ -1,6 +1,6 @@
 {
     "name": "@virmator/publish",
-    "version": "14.43.1",
+    "version": "14.44.0",
     "description": "Default publish plugin for virmator.",
     "keywords": [
         "virmator",
@@ -39,7 +39,7 @@
         "@augment-vir/node": "^32.10.0",
         "@inquirer/prompts": "^10.0.2",
         "@npmcli/package-json": "^8.0.1",
-        "@virmator/core": "^14.43.1",
+        "@virmator/core": "^14.44.0",
         "mri": "^1.2.0",
         "semver": "^7.8.6",
         "simple-git": "^4.3.0",

@@ -1,6 +1,6 @@
 {
     "name": "@virmator/deps",
-    "version": "14.43.1",
+    "version": "14.44.0",
     "description": "Default TS deps plugin for virmator.",
     "keywords": [
         "virmator",
@@ -38,7 +38,7 @@
         "@augment-vir/common": "^32.10.0",
         "@augment-vir/node": "^32.10.0",
         "@npm/types": "^2.1.0",
-        "@virmator/core": "^14.43.1",
+        "@virmator/core": "^14.44.0",
         "date-vir": "^9.4.1",
         "mri": "^1.2.0"
     },
