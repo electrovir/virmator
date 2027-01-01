@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {type MaybePromise, RuntimeEnv} from '@augment-vir/common';
+import {RuntimeEnv} from '@augment-vir/common';
 import {doesPathContain, toPosixPath} from '@augment-vir/node';
 import {defineVirmatorPlugin, NpmDepType, PackageType} from '@virmator/core';
 import mri from 'mri';
@@ -7,6 +7,17 @@ import {cp, rm} from 'node:fs/promises';
 import {join, relative, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {type UserConfig} from 'vite';
+import {getDevServerArgs} from './dev-server-args.js';
+
+/** @category Internal */
+export type VirmatorViteConfig = UserConfig & {
+    server?:
+        | {
+              /** Restrict `virmator frontend` to one dev server per project, config, and mode. */
+              enableProcessLock?: boolean | undefined;
+          }
+        | undefined;
+};
 
 export * from './always-reload.vite.js';
 export * from './backend-proxy.vite.js';
@@ -119,9 +130,9 @@ export const virmatorFrontendPlugin = defineVirmatorPlugin(
             usedCommands.frontend?.subCommands.build || usedCommands.frontend?.subCommands.preview;
         const configPath = args.config || configs.frontend.configs.vite.fullCopyToPath;
 
-        const viteConfig = await ((
+        const viteConfig: VirmatorViteConfig = await (
             await import(pathToFileURL(configPath).toString())
-        ).default as MaybePromise<UserConfig>);
+        ).default;
 
         const rootDir: string = viteConfig.root ? resolve(cwd, viteConfig.root) : cwd;
         const outDir: string = resolve(rootDir, viteConfig.build?.outDir || 'dist');
@@ -201,8 +212,7 @@ export const virmatorFrontendPlugin = defineVirmatorPlugin(
         } else {
             const devCommand = [
                 ...baseViteCommands,
-                '--force',
-                ...filteredArgs,
+                ...getDevServerArgs(viteConfig, filteredArgs),
                 ...configArgs,
             ]
                 .filter(check.isTruthy)

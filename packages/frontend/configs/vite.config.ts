@@ -9,6 +9,10 @@ export default defineConfig(
     (baseConfig) => {
         return {
             ...baseConfig,
+            server: {
+                ...baseConfig.server,
+                enableProcessLock: false,
+            },
         };
     },
 );

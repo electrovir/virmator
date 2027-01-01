@@ -1,4 +1,5 @@
-import {log, logColors, replaceExtension} from '@augment-vir/common';
+import {log, logColors, replaceExtension, type MaybePromise} from '@augment-vir/common';
+import {type VirmatorViteConfig} from '@virmator/frontend';
 import {alwaysReloadPlugin} from '@virmator/frontend/src/always-reload.vite.js';
 import {
     backendProxyPlugin,
@@ -8,7 +9,6 @@ import {healDepsCachePlugin} from '@virmator/frontend/src/heal-deps-cache.vite.j
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {basename, dirname, join, relative} from 'node:path';
-import {type UserConfig, type UserConfigExport} from 'vite';
 
 function createBasePlugins(enableAutomaticViteSubdomain?: boolean) {
     return [
@@ -76,9 +76,9 @@ export type ConfigPaths = {
 };
 
 export type OverrideCallback = (
-    baseConfig: Readonly<UserConfig>,
+    baseConfig: Readonly<VirmatorViteConfig>,
     basePaths: Readonly<ConfigPaths>,
-) => UserConfig | Promise<UserConfig>;
+) => MaybePromise<VirmatorViteConfig>;
 
 const externalDeps: string[] = [
     /** These are specified, but not actually used in a browser, in `@augment-vir/common` exports. */
@@ -99,7 +99,7 @@ export function createBaseConfig({
     enableAutomaticViteSubdomain,
     backendProxy,
 }: BaseConfigOptions): {
-    baseConfig: UserConfig;
+    baseConfig: VirmatorViteConfig;
     basePaths: ConfigPaths;
 } {
     const cwd = packageDirPath || process.cwd();
@@ -171,7 +171,7 @@ export function createBaseConfig({
 export async function combineConfigs(
     baseConfigOptions: BaseConfigOptions,
     overrideCallback: OverrideCallback | undefined,
-): Promise<UserConfig> {
+) {
     const {baseConfig, basePaths} = createBaseConfig(baseConfigOptions);
     const fullConfig = overrideCallback
         ? await overrideCallback(baseConfig, basePaths)
@@ -203,6 +203,6 @@ export async function combineConfigs(
 export function defineConfig(
     baseConfigOptions: BaseConfigOptions,
     overrideCallback: OverrideCallback | undefined,
-): UserConfigExport {
+) {
     return combineConfigs(baseConfigOptions, overrideCallback);
 }
