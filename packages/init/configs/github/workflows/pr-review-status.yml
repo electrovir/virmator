@@ -1,17 +1,9 @@
+# Runs pull-request-vir whenever pr-review-trigger runs (pull request changes and reviews), from the default branch with a write token.
+# It never checks out or runs pull request code: it checks out the pull request's base commit and only fetches the head's git objects.
+# A `workflow_run` job's own check is not attached to the pull request, so the verdict is published as the
+# "Check Review Status" commit status on the pull request head, which branch protection can require.
 name: pr-review-status
 'on':
-    pull_request_target:
-        types:
-            - opened
-            - reopened
-            - assigned
-            - unassigned
-            - labeled
-            - edited
-            - synchronize
-            - ready_for_review
-            - review_requested
-            - review_request_removed
     workflow_run:
         workflows:
             - pr-review-trigger
@@ -20,93 +12,92 @@ name: pr-review-status
 permissions:
     contents: read
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
     cancel-in-progress: true
 jobs:
     check-reviews:
-        name: Check Review Status
-        if: github.event_name == 'pull_request_target'
+        name: Run Review Checks
         permissions:
-            actions: write
+            # pull-request-vir deletes earlier runs of this workflow on the pull request's branch, but `workflow_run` runs belong to the default branch,
+            # so a fork pull request from a branch named like it would delete other pull requests' runs. Read only makes those deletions fail harmlessly.
+            actions: read
             contents: read
-            pull-requests: write
             issues: write
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - name: Checkout trusted workflow source
-              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-              with:
-                  fetch-depth: 0
-                  ref: ${{ github.event.pull_request.base.sha || github.sha }}
-            # pull-request-vir runs `git merge-base` on the pull request head, which checkout does not fetch for fork pull requests.
-            # Only the git objects are fetched; nothing from the pull request is checked out or run.
-            - name: Fetch pull request head commits
-              env:
-                  PR_NUMBER: ${{ github.event.pull_request.number }}
-              run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
-            - name: Run Checks
-              uses: electrovir/pull-request-vir@35b21b57c8c40460e583d3ce1cb9b5b26168bb88 # v1.8.4
-              with:
-                  config_file: ./configs/pull-request-vir.config.ts
-    refresh-review-status:
-        name: Refresh Review Status
-        if: github.event_name == 'workflow_run'
-        permissions:
-            actions: write
-            contents: read
-            pull-requests: read
+            pull-requests: write
+            statuses: write
         runs-on: ubuntu-latest
         timeout-minutes: 10
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            STATUS_CONTEXT: Check Review Status
         steps:
-            - name: Re-run the review status check on the pull request head
+            # Only GitHub-set fields of the triggering run are used here, since a fork controls the rest of it.
+            # `workflow_run.pull_requests` is empty for fork pull requests, so look the pull request up by its head.
+            - name: Find the pull request
+              id: pull-request
               env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
                   HEAD_REF: ${{ github.event.workflow_run.head_branch }}
-                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-                  JOB_NAME: Check Review Status
-                  WORKFLOW_FILE: pr-review-status.yml
               run: |
-                  function latestRunId() {
-                      gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${WORKFLOW_FILE}/runs" -f event=pull_request_target -f branch="${HEAD_REF}" -f head_sha="${HEAD_SHA}" -f per_page=1 --jq '.workflow_runs[0].id // ""'
-                  }
-
-                  # `workflow_run.pull_requests` is empty for fork pull requests, so look the pull request up by its head.
-                  prNumber="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/pulls" -f state=open -f head="${HEAD_OWNER}:${HEAD_REF}" --jq '.[0].number // ""')"
-                  if [[ -z "$prNumber" ]]; then
+                  gh api -X GET "repos/${GITHUB_REPOSITORY}/pulls" -f state=open -f head="${HEAD_OWNER}:${HEAD_REF}" --jq '.[0] // empty' > "${RUNNER_TEMP}/pull-request.json"
+                  if [[ ! -s "${RUNNER_TEMP}/pull-request.json" ]]; then
                       echo "No open pull request for ${HEAD_OWNER}:${HEAD_REF}."
                       exit 0
                   fi
 
-                  jobId=''
-                  # The workflows API answers 404 for a workflow file that is not on the default branch yet, and `gh` prints that error body to stdout.
-                  if ! runId="$(latestRunId 2>/dev/null)"; then
-                      runId=''
+                  # Trigger runs can finish out of order, so a later-queued run for an older commit may cancel the newer one; always check the current head instead.
+                  {
+                      echo "head-sha=$(jq -r .head.sha "${RUNNER_TEMP}/pull-request.json")"
+                      echo "number=$(jq -r .number "${RUNNER_TEMP}/pull-request.json")"
+                      echo "base-sha=$(jq -r .base.sha "${RUNNER_TEMP}/pull-request.json")"
+                  } >> "$GITHUB_OUTPUT"
+            - name: Mark the review status pending
+              if: steps.pull-request.outputs.number
+              env:
+                  HEAD_SHA: ${{ steps.pull-request.outputs.head-sha }}
+              run: gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state=pending -f context="$STATUS_CONTEXT" -f description='Checking reviews' -f target_url="$RUN_URL" --silent
+            - name: Checkout trusted workflow source
+              if: steps.pull-request.outputs.number
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  fetch-depth: 0
+                  ref: ${{ steps.pull-request.outputs.base-sha }}
+            # pull-request-vir runs `git merge-base` on the pull request head, which checkout does not fetch.
+            # Only the git objects are fetched; nothing from the pull request is checked out or run.
+            - name: Fetch pull request head commits
+              if: steps.pull-request.outputs.number
+              env:
+                  PR_NUMBER: ${{ steps.pull-request.outputs.number }}
+              run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+            # pull-request-vir reads the pull request from the event payload, which a `workflow_run` event lacks.
+            # Step `env` cannot override `GITHUB_EVENT_PATH`, so the pull request, as just fetched from the API, is added to that file.
+            - name: Add the pull request to the event payload
+              if: steps.pull-request.outputs.number
+              run: |
+                  jq -s '.[0] + {pull_request: .[1]}' "$GITHUB_EVENT_PATH" "${RUNNER_TEMP}/pull-request.json" > "${RUNNER_TEMP}/event.json"
+                  cp "${RUNNER_TEMP}/event.json" "$GITHUB_EVENT_PATH"
+            - name: Run Checks
+              id: checks
+              if: steps.pull-request.outputs.number
+              continue-on-error: true
+              uses: electrovir/pull-request-vir@35b21b57c8c40460e583d3ce1cb9b5b26168bb88 # v1.8.4
+              with:
+                  config_file: ./configs/pull-request-vir.config.ts
+            # When an earlier step fails, the checks never run and this publishes a failure rather than leaving the status pending.
+            - name: Publish the review status
+              if: ${{ !cancelled() && steps.pull-request.outputs.number }}
+              env:
+                  HEAD_SHA: ${{ steps.pull-request.outputs.head-sha }}
+                  OUTCOME: ${{ steps.checks.outcome }}
+              run: |
+                  if [[ "$OUTCOME" == 'success' ]]; then
+                      state='success'
+                      description='Review checks passed'
+                  else
+                      state='failure'
+                      description='Review checks failed'
                   fi
-                  if [[ -n "$runId" ]]; then
-                      jobId="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${runId}/jobs" --jq '.jobs[] | select(.name == env.JOB_NAME) | .id')"
-                  fi
-
-                  if [[ -z "$jobId" ]]; then
-                      echo "No ${JOB_NAME} job for ${HEAD_SHA} yet; its own run will publish the verdict."
-                      exit 0
-                  fi
-
-                  # A job still in flight may have read the review state before this review landed, so wait for it and re-run it regardless.
-                  # GitHub also refuses (HTTP 403) to re-run a finished job while other jobs in its run are still going.
-                  until [[ "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${runId}" --jq .status)" == 'completed' ]]; do
-                      sleep 20
-                  done
-
-                  # A newer run for this pull request cancels this one, and re-running a job here would cancel that newer run in turn.
-                  # Assigned first so a failed lookup stops the script under `bash -e` rather than reading as a newer run.
-                  currentHeadSha="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${prNumber}" --jq .head.sha)"
-                  newestRunId="$(latestRunId)"
-                  if [[ "$currentHeadSha" != "$HEAD_SHA" || "$newestRunId" != "$runId" ]]; then
-                      echo "A newer ${WORKFLOW_FILE} run replaced ${runId}; its own ${JOB_NAME} publishes the verdict."
-                      exit 0
-                  fi
-
-                  gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/jobs/${jobId}/rerun" --silent
-                  echo "Re-ran ${JOB_NAME} in run ${runId}."
+                  gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state="$state" -f context="$STATUS_CONTEXT" -f description="$description" -f target_url="$RUN_URL" --silent
+                  echo "Published ${state} ${STATUS_CONTEXT} on ${HEAD_SHA}."
+                  [[ "$state" == 'success' ]]
